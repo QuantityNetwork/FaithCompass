@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { FOOTER_NAV } from '@/lib/site/nav';
-import { OPERATOR, SITE_NAME, SITE_TAGLINE } from '@/lib/site/config';
+import { SELLER_LINE, VAT_NOTE, sellerContact, contactHref } from '@/lib/decision/product';
+import { DECISION_TWIN_FOOTER_NAV, DECISION_TWIN_HOME, FOOTER_NAV } from '@/lib/site/nav';
+import { OPERATOR, SITE_NAME, SITE_TAGLINE, legalContact } from '@/lib/site/config';
 
 /** The production colophon, unchanged in look: logo and gold tagline, gold column heads, legal note. */
 export function SiteFooter() {
@@ -40,6 +41,50 @@ export function SiteFooter() {
           </p>
           <p>
             {OPERATOR.statement} © {new Date().getFullYear()} {OPERATOR.name}.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/** The Decision Twin's own footer: its pages, the seller, and what the product is not. */
+export function DecisionTwinFooter() {
+  const contact = sellerContact(legalContact().general);
+  const href = contactHref(contact);
+  return (
+    <footer className="site-footer">
+      <div className="am-wrap">
+        <div className="site-footer__brand">
+          <Link href={DECISION_TWIN_HOME} className="dtw-brand" aria-label="Decision Twin home">
+            <span className="dtw-brand__n">Decision Twin</span>
+            <span className="dtw-brand__by">by Sagolik</span>
+          </Link>
+        </div>
+        <div className="site-footer__grid">
+          {DECISION_TWIN_FOOTER_NAV.map((group) => (
+            <nav key={group.title} aria-label={`${group.title} (footer)`}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} prefetch={false}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="site-footer__legal">
+          <p>
+            Decision support only: you keep responsibility for your decisions. It is not financial, legal or investment
+            advice, and a Decision Passport is not an audit opinion, a regulatory approval or a certification.
+          </p>
+          <p>
+            Seller: {SELLER_LINE}. Contact: {href ? <a href={href}>{contact}</a> : contact}. {VAT_NOTE}. ©{' '}
+            {new Date().getFullYear()} {OPERATOR.name}.
           </p>
         </div>
       </div>

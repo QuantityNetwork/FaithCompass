@@ -100,6 +100,7 @@ const PAGES = [
   '/system',
   '/about',
   '/institutional',
+  '/decision-twin',
   '/changelog',
   '/developers',
   '/status',
@@ -244,10 +245,10 @@ describe('brand and shell', () => {
     const { context, page: p } = await page();
     await p.goto(`${base}/claims/AM-CLAIM-000191`);
     const nav = p.getByRole('navigation', { name: 'Primary' });
-    await expect(nav.getByRole('link').allTextContents()).resolves.toEqual(['Research', 'Evidence', 'Compare', 'Methodology', 'Developers', 'Institutional']);
+    await expect(nav.getByRole('link').allTextContents()).resolves.toEqual(['Research', 'Evidence', 'Compare', 'Methodology', 'Developers', 'About']);
     await expect(nav.getByRole('link', { name: 'Evidence' }).getAttribute('aria-current')).resolves.toBe('true');
     await p.goto(`${base}/institutional`);
-    await expect(nav.getByRole('link', { name: 'Institutional' }).getAttribute('aria-current')).resolves.toBe('page');
+    await expect(nav.getByRole('link', { name: 'About' }).getAttribute('aria-current')).resolves.toBe('true');
     await context.close();
   });
 
@@ -597,7 +598,7 @@ describe('site review, December 2026', () => {
     await p.goto(`${base}/institutional/workspace/deep-analysis`);
     expect((await p.locator('.da-masthead__status').boundingBox())!.height).toBeLessThan(32);
 
-    await p.goto(`${base}/institutional/trust`);
+    await p.goto(`${base}/changelog`);
     const link = p.locator('.am-subnav a[aria-current="page"]');
     await expect.poll(async () => { const b = (await link.boundingBox())!; return b.x >= 0 && b.x + b.width <= 375; }).toBe(true);
 
@@ -862,6 +863,37 @@ describe('Trust and security pack', () => {
     expect(await next.getByRole('link', { name: 'The Decision Room' }).getAttribute('href')).toBe('/institutional/decision-room');
     expect(await next.getByRole('link', { name: 'Pilot terms and pricing' }).getAttribute('href')).toBe('/institutional/decision-twin#pricing');
     expect(errors).toEqual([]);
+    await context.close();
+  });
+});
+
+describe('two front doors', () => {
+  it('gives the Decision Twin its own masthead, menu and footer, on its inner pages too', async () => {
+    const { context, page: p, errors } = await page();
+    for (const path of ['/decision-twin', '/institutional/decision-room/sample', '/institutional/trust']) {
+      await p.goto(`${base}${path}`);
+      const nav = p.getByRole('navigation', { name: 'Primary' });
+      await expect(nav.getByRole('link').allTextContents(), path).resolves.toEqual(['Decision Room', 'Deep Analysis', 'Decision Passport', 'Trust', 'Pilot']);
+      await expect(p.locator('header.am-hdr, footer.site-footer').getByRole('link', { name: /Research|Claim ledger|AbrahamMoses/ }).count(), path).resolves.toBe(0);
+      await expect(p.getByRole('button', { name: /Search the record/ }).count(), path).resolves.toBe(0);
+    }
+    await p.goto(`${base}/`);
+    await expect(p.locator('header.am-hdr, footer.site-footer').getByRole('link', { name: /Decision|Pilot|Deep Analysis/ }).count()).resolves.toBe(0);
+    await p.locator('.am-live.is-live').waitFor();
+    await expect(p.locator('main').innerText()).resolves.not.toMatch(/Stripe|pilot|€/i);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  it('recomputes the sample case when an assumption is unticked', async () => {
+    const { context, page: p } = await page();
+    await p.goto(`${base}/decision-twin`, { waitUntil: 'networkidle' });
+    const say = p.locator('.dtw-meter__say');
+    await p.getByLabel('Revenue grows 12%').uncheck();
+    await expect(say.innerText()).resolves.toBe('One assumption is wrong. Debt stays within the limit, even in the stress case.');
+    await p.getByLabel('The largest customer renews').uncheck();
+    await expect(say.innerText()).resolves.toBe('Two assumptions are wrong. Debt still fits the expected case, but breaks the limit in the stress case.');
+    await expect(p.locator('.dtw-meter__row').nth(1).innerText()).resolves.toMatch(/3\.68x over the limit/);
     await context.close();
   });
 });

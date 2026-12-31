@@ -38,7 +38,8 @@ export function LiveChecks({ initial, builtAt }: { initial: LiveCheck[]; builtAt
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((s: { generated_at?: string; checks?: LiveCheck[] }) => {
         if (Array.isArray(s.checks) && s.generated_at) {
-          setChecks(s.checks);
+          // The pilot checkout belongs to the Decision Twin; the status page still lists it.
+          setChecks(s.checks.filter((c) => c.id !== 'pilot_checkout'));
           setLiveAt(s.generated_at);
         }
       })

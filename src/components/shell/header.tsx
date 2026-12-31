@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { NAV_SECTIONS, sectionFor } from '@/lib/site/nav';
+import { DECISION_TWIN_HOME, DECISION_TWIN_SECTIONS, NAV_SECTIONS, frontFor, sectionFor } from '@/lib/site/nav';
 import { SearchIcon } from './icons';
 import { openPalette } from './theme';
 import { ThemeToggle } from './theme-toggle';
@@ -14,6 +14,8 @@ const LOGO_H = 28;
 
 export function SiteHeader() {
   const pathname = usePathname() ?? '/';
+  const twin = frontFor(pathname) === 'decision-twin';
+  const sections = twin ? DECISION_TWIN_SECTIONS : NAV_SECTIONS;
   const section = sectionFor(pathname);
   const [open, setOpen] = useState(false);
   const [mod, setMod] = useState('Ctrl');
@@ -31,19 +33,26 @@ export function SiteHeader() {
     if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setMod('⌘');
   }, []);
 
-  const subpages = section && section.pages.length > 1 ? section.pages.filter((p) => !p.href.startsWith('/api/')) : null;
+  const subpages = section && !section.ownBar && section.pages.length > 1 ? section.pages.filter((p) => !p.href.startsWith('/api/')) : null;
 
   return (
-    <header className="am-hdr">
+    <header className="am-hdr" data-front={twin ? 'decision-twin' : 'abrahammoses'}>
       <div className="am-wrap am-hdr__in">
-        <Link href="/" className="am-brand" aria-label="AbrahamMoses home">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG */}
-          <img className="on-dark" src="/brand/abrahammoses-logo-ivory.svg" alt="" width={LOGO_W} height={LOGO_H} />
-          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG */}
-          <img className="on-light" src="/brand/abrahammoses-logo-navy.svg" alt="" width={LOGO_W} height={LOGO_H} />
-        </Link>
+        {twin ? (
+          <Link href={DECISION_TWIN_HOME} className="dtw-brand" aria-label="Decision Twin home">
+            <span className="dtw-brand__n">Decision Twin</span>
+            <span className="dtw-brand__by">by Sagolik</span>
+          </Link>
+        ) : (
+          <Link href="/" className="am-brand" aria-label="AbrahamMoses home">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG */}
+            <img className="on-dark" src="/brand/abrahammoses-logo-ivory.svg" alt="" width={LOGO_W} height={LOGO_H} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG */}
+            <img className="on-light" src="/brand/abrahammoses-logo-navy.svg" alt="" width={LOGO_W} height={LOGO_H} />
+          </Link>
+        )}
         <nav className={`am-nav${open ? ' is-open' : ''}`} id="am-nav" aria-label="Primary">
-          {NAV_SECTIONS.map((s) => {
+          {sections.map((s) => {
             const exact = pathname === s.href;
             const inSection = section?.href === s.href;
             return (
@@ -54,11 +63,17 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="am-hdr__tools">
-          <button type="button" className="am-kbtn" onClick={() => openPalette()} aria-label={`Search the record (${mod} K)`}>
-            <SearchIcon />
-            <span className="am-kbtn__label">Search</span>
-            <kbd aria-hidden="true">{mod} K</kbd>
-          </button>
+          {twin ? (
+            <Link className="dtw-signin" href="/institutional/workspace/sign-in">
+              Sign in
+            </Link>
+          ) : (
+            <button type="button" className="am-kbtn" onClick={() => openPalette()} aria-label={`Search the record (${mod} K)`}>
+              <SearchIcon />
+              <span className="am-kbtn__label">Search</span>
+              <kbd aria-hidden="true">{mod} K</kbd>
+            </button>
+          )}
           <ThemeToggle />
           <button
             type="button"

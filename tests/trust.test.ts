@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import nextConfig from '../next.config.mjs';
 import { openAiRequest } from '@/lib/deep-analysis/ai';
 import { CONSENT_VERSION, ORG_MAX, ROLES, ROLE_IDS, checkProfile } from '@/lib/leads/profile';
-import { NAV_SECTIONS, FOOTER_NAV } from '@/lib/site/nav';
+import { DECISION_TWIN_FOOTER_NAV, DECISION_TWIN_SECTIONS } from '@/lib/site/nav';
 import { PRIVACY_VERSION } from '@/lib/site/privacy-version';
 import { DPA_FILES, DPA_PARTIES, DPA_STATUS, dpaDigest, dpaDocument } from '@/lib/trust/dpa';
 import { FIRESTORE, GAPS, HOSTING, SECURITY_HEADERS } from '@/lib/trust/facts';
@@ -150,10 +150,9 @@ describe('honesty of the Trust pack', () => {
     expect(JSON.stringify(dpaDocument())).not.toMatch(/Mikael|Andersson|Markus/);
   });
 
-  it('is linked from the Institutional section and the footer', () => {
-    const inst = NAV_SECTIONS.find((s) => s.href === '/institutional')!;
-    expect(inst.pages.map((p) => p.href)).toContain('/institutional/trust');
-    expect(FOOTER_NAV.flatMap((g) => g.links).map((l) => l.href)).toContain('/institutional/trust');
+  it('is linked from the Decision Twin menu and its footer', () => {
+    expect(DECISION_TWIN_SECTIONS.map((s) => s.href)).toContain('/institutional/trust');
+    expect(DECISION_TWIN_FOOTER_NAV.flatMap((g) => g.links).map((l) => l.href)).toContain('/institutional/trust');
   });
 });
 

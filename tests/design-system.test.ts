@@ -11,8 +11,8 @@ import { NAV_SECTIONS, PRIMARY_NAV, sectionFor } from '@/lib/site/nav';
 import { buildSearchIndex } from '@/lib/site/search-index';
 
 describe('global navigation', () => {
-  it('is exactly Research, Evidence, Compare, Methodology, Developers, Institutional', () => {
-    expect(PRIMARY_NAV.map((l) => l.label)).toEqual(['Research', 'Evidence', 'Compare', 'Methodology', 'Developers', 'Institutional']);
+  it('is exactly Research, Evidence, Compare, Methodology, Developers, About', () => {
+    expect(PRIMARY_NAV.map((l) => l.label)).toEqual(['Research', 'Evidence', 'Compare', 'Methodology', 'Developers', 'About']);
   });
 
   it('places every existing page in a section', () => {
@@ -33,10 +33,10 @@ describe('global navigation', () => {
       ['/system', 'Methodology'],
       ['/developers', 'Developers'],
       ['/status', 'Developers'],
-      ['/institutional', 'Institutional'],
-      ['/about', 'Institutional'],
-      ['/privacy', 'Institutional'],
-      ['/terms', 'Institutional'],
+      ['/institutional', 'About'],
+      ['/about', 'About'],
+      ['/privacy', 'About'],
+      ['/terms', 'About'],
     ];
     for (const [path, label] of cases) expect(sectionFor(path)?.label, path).toBe(label);
   });

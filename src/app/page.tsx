@@ -5,8 +5,8 @@ import { Cite, Footnotes } from '@/components/ds/footnotes';
 import { CovenantWord } from '@/components/home/covenant-word';
 import { FocusTabs } from '@/components/home/focus-tabs';
 import { LiveChecks, type LiveCheck } from '@/components/home/live-record';
-import { DecisionTwinLogo } from '@/components/decision/brand';
 import { PaletteButton } from '@/components/shell/palette-button';
+import { runSimulation } from '@/lib/api/operations';
 import { checkRecord } from '@/lib/record/integrity';
 import { getRecord, latestRevisions } from '@/lib/record/record';
 import { CLASSIFICATION_META, isEditorVerified } from '@/lib/record/taxonomy';
@@ -48,21 +48,12 @@ const JOURNEY: Array<{ step: string; text: string; href: string; where: string }
 const WAYS_IN = [
   { who: 'Readers', text: 'Open a claim and see the passage, the edition, the kind of claim it is and who disputes it.', href: '/claims', chips: ['Evidence'] },
   { who: 'Researchers', text: 'Take a question through the record, compare positions and challenge the assumptions behind them.', href: '/research', chips: ['Research', 'Compare'] },
-  { who: 'Institutions', text: 'See who is responsible for the record, how it is governed and what review has and has not happened.', href: '/institutional', chips: ['Institutional', 'Methodology'] },
+  { who: 'Libraries and faculties', text: 'See who is responsible for the record, how it is governed and what review has and has not happened.', href: '/institutional', chips: ['About', 'Methodology'] },
   { who: 'Developers', text: 'The same claims and review states through a REST API and an MCP server.', href: '/developers', chips: ['REST', 'MCP'] },
-  {
-    who: 'Decision Room',
-    text: 'Sagolik Institutional, the same method applied to decisions: a room per decision with its evidence, findings, review and passport, for named workspace members. A sample room on fictional data is public. Not validated by any institution.',
-    href: '/institutional/decision-room',
-    chips: ['Institutional', 'Sample room'],
-  },
-  {
-    who: 'Evidence workspace',
-    text: 'Private workspaces for named members: import documents, propose decisions that cite them, have a second person review each one, and export a record that verifies offline.',
-    href: '/institutional/workspace',
-    chips: ['Institutional', 'Members'],
-  },
 ];
+
+/** One reading principle from each study's own tradition, tested the same way. */
+const PRINCIPLES = ['AM-AX-007', 'AM-AX-001', 'AM-AX-008', 'AM-AX-011'];
 
 function short(s: string, n: number) {
   return s.length > n ? `${s.slice(0, n - 2).trimEnd()}…` : s;
@@ -101,6 +92,11 @@ export default function Home() {
   const cm = counterModels.find((m) => m.code === 'AM-CM-005');
 
   const latest = latestRevisions(record, 6);
+
+  const tested = PRINCIPLES.map((code) => {
+    const { summary } = runSimulation(record, { reject_axioms: [code], reject_claims: [] });
+    return { axiom: record.axiom(code)!, lost: summary.broken, weaker: summary.weakened + summary.unwarranted, same: summary.stands };
+  });
 
   const register: Array<{ n: number; label: string; href: string }> = [
     { n: claims.length, label: 'Claims', href: '/claims' },
@@ -189,62 +185,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="h-sec am-wrap" aria-labelledby="ledger-title">
-        <header className="h-sec__head">
-          <p className="h-label">I · The claims register</p>
-          <h2 className="h-h2" id="ledger-title">
-            Latest public revisions
-          </h2>
-          <p className="h-sec__intro">
-            Each claim is revisioned and hash-locked; a correction is a new revision, never an overwrite.
-          </p>
-        </header>
-        <div>
-        <div className="h-tablewrap" role="region" aria-labelledby="ledger-title" tabIndex={0}>
-          <table className="h-table">
-            <thead>
-              <tr>
-                <th scope="col">Claim</th>
-                <th scope="col">Statement</th>
-                <th scope="col">Kind of claim</th>
-                <th scope="col">Review</th>
-                <th scope="col" className="h-num">
-                  Published
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {latest.map(({ code, revision }) => (
-                <tr key={`${code}@${revision.rev}`}>
-                  <th scope="row">
-                    <Link className="h-code" href={`/claims/${code}`}>
-                      {code}
-                    </Link>
-                    <span className="h-rev">r{revision.rev}</span>
-                  </th>
-                  <td className="h-stmt">{short(revision.statement, 150)}</td>
-                  <td>{CLASSIFICATION_META[revision.classification]?.label ?? revision.classification}</td>
-                  <td>
-                    <ReviewChip status={revision.status} short />
-                  </td>
-                  <td className="h-num">{formatDate(revision.publishedAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="h-more">
-          <Link href="/claims">
-            Open the Claim Ledger: all {claims.length} claims <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/changelog">Full changelog</Link>
-        </p>
-        </div>
-      </section>
-
       <section className="h-sec am-wrap" aria-labelledby="coverage-title">
         <header className="h-sec__head">
-          <p className="h-label">II · Studies</p>
+          <p className="h-label">I · Studies</p>
           <h2 className="h-h2" id="coverage-title">
             Questions the record can already answer
           </h2>
@@ -282,7 +225,7 @@ export default function Home() {
 
       <section className="h-sec am-wrap" aria-labelledby="separation-title">
         <header className="h-sec__head">
-          <p className="h-label">III · Method</p>
+          <p className="h-label">II · Method</p>
           <h2 className="h-h2" id="separation-title">
             What every answer separates
           </h2>
@@ -365,9 +308,105 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="h-sec am-wrap" aria-labelledby="test-title">
+        <header className="h-sec__head">
+          <p className="h-label">III · Assumptions</p>
+          <h2 className="h-h2" id="test-title">
+            Set a principle aside and see what still follows
+          </h2>
+          <p className="h-sec__intro">
+            Every tradition reads with principles of its own. This tests the arguments in the record, not whether any
+            tradition is right.
+          </p>
+        </header>
+        <div>
+          <ul className="h-tests">
+            {tested.map(({ axiom, lost, weaker, same }) => (
+              <li key={axiom.code}>
+                <Link href={`/hermeneutics?reject=${axiom.code}#explorer`}>
+                  <span className="h-tests__p">
+                    <span className="h-studies__f">{axiom.heldBy}</span>
+                    <span className="h-studies__t">{axiom.label}</span>
+                  </span>
+                  <span className="h-tests__r">
+                    <span>
+                      <b>{lost}</b> no longer follow
+                    </span>
+                    <span>
+                      <b>{weaker}</b> lose some support
+                    </span>
+                    <span>
+                      <b>{same}</b> unchanged
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="h-more">
+            <Link href="/hermeneutics">
+              Test any of the {record.data.axioms.length} principles <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="h-sec am-wrap" aria-labelledby="ledger-title">
+        <header className="h-sec__head">
+          <p className="h-label">IV · The claims register</p>
+          <h2 className="h-h2" id="ledger-title">
+            Latest public revisions
+          </h2>
+          <p className="h-sec__intro">
+            Each claim is revisioned and hash-locked; a correction is a new revision, never an overwrite.
+          </p>
+        </header>
+        <div>
+        <div className="h-tablewrap" role="region" aria-labelledby="ledger-title" tabIndex={0}>
+          <table className="h-table">
+            <thead>
+              <tr>
+                <th scope="col">Claim</th>
+                <th scope="col">Statement</th>
+                <th scope="col">Kind of claim</th>
+                <th scope="col">Review</th>
+                <th scope="col" className="h-num">
+                  Published
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {latest.map(({ code, revision }) => (
+                <tr key={`${code}@${revision.rev}`}>
+                  <th scope="row">
+                    <Link className="h-code" href={`/claims/${code}`}>
+                      {code}
+                    </Link>
+                    <span className="h-rev">r{revision.rev}</span>
+                  </th>
+                  <td className="h-stmt">{short(revision.statement, 150)}</td>
+                  <td>{CLASSIFICATION_META[revision.classification]?.label ?? revision.classification}</td>
+                  <td>
+                    <ReviewChip status={revision.status} short />
+                  </td>
+                  <td className="h-num">{formatDate(revision.publishedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="h-more">
+          <Link href="/claims">
+            Open the Claim Ledger: all {claims.length} claims <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/changelog">Full changelog</Link>
+        </p>
+        </div>
+      </section>
+
       <section className="h-sec am-wrap" aria-labelledby="journey-title">
         <header className="h-sec__head">
-          <p className="h-label">IV · Procedure</p>
+          <p className="h-label">V · Procedure</p>
           <h2 className="h-h2" id="journey-title">
             From a question to an accountable dossier
           </h2>
@@ -391,7 +430,7 @@ export default function Home() {
 
       <section className="h-sec am-wrap" aria-labelledby="state-title">
         <header className="h-sec__head">
-          <p className="h-label">V · Accountability</p>
+          <p className="h-label">VI · Accountability</p>
           <h2 className="h-h2" id="state-title">
             The service checks itself
           </h2>
@@ -419,38 +458,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="h-inst" aria-labelledby="inst-title">
-        <div className="am-wrap h-inst__in">
-          <div className="h-inst__mark">
-            <DecisionTwinLogo height={92} />
-          </div>
-          <div>
-            <p className="h-label">VI · Institutional application</p>
-            <h2 className="h-h2" id="inst-title">
-              Sagolik Institutional: the same method, applied to decisions
-            </h2>
-            <p>
-              The AbrahamMoses Decision Twin keeps a versioned record of why an institutional decision was justified, what
-              could invalidate it and who approved it. Today the evidence workspace, the Decision Room, Deep Analysis and
-              Decision Passport issuing serve named workspace members, and a public sample room shows one fictional private credit case with synthetic data. It has not been
-              reviewed, validated or used by any institution.
-            </p>
-            <p className="h-more">
-              <Link href="/institutional/decision-room">
-                Open the Decision Room <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/institutional/decision-room/sample">The sample room (synthetic case)</Link>
-              <Link href="/institutional/decision-twin">The Decision Twin and its terms</Link>
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="h-sec am-wrap" aria-labelledby="ways-title">
         <header className="h-sec__head">
           <p className="h-label">VII · Ways in</p>
           <h2 className="h-h2" id="ways-title">
-            For readers, researchers, institutions and builders
+            For readers, researchers, libraries and builders
           </h2>
         </header>
         <ul className="h-ways">
@@ -465,6 +477,11 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      <p className="h-other am-wrap">
+        The same way of tracing a conclusion to its sources is used for business decisions in a separate product,{' '}
+        <Link href="/decision-twin">Decision Twin</Link>.
+      </p>
     </main>
   );
 }

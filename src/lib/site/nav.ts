@@ -1,18 +1,16 @@
 /**
  * Every navigation link on the site, in one place.
  *
- * The primary navigation follows the information architecture of the v2 design
- * (master prompt §6.1): Research, Evidence, Compare, Methodology, Developers,
- * Institutional. Every existing page belongs to exactly one section; the
- * section bar under the header lists a section's pages, so no page lost its
- * way in when the header shrank from nine links to six.
+ * DRAFT (two front doors): the scholarly record and the Decision Twin each have their own menu, masthead and
+ * footer. `frontFor` says which one a page belongs to. Every page belongs to exactly one front, and to at most one
+ * section of that front's menu; the section bar under the header lists a section's pages.
  *
  * tests/site-links.test.ts resolves each internal href against the app's
  * routes, so a link to a page that does not exist fails the build.
  */
 
 /**
- * The Decision Passport hub (/institutional/decision-passport). Its menu slot sits after Deep Analysis and is shown
+ * The Decision Passport hub (/institutional/decision-passport). Its slot in the Decision Twin menu is shown
  * while `live` is true (site-links.test.ts fails on a dead link).
  */
 export const DECISION_PASSPORT_HUB: { href: string; label: string; live: boolean } = { href: '/institutional/decision-passport', label: 'Decision Passport', live: true };
@@ -27,6 +25,8 @@ export interface NavSection extends NavLink {
   match: string[];
   /** The section's pages, shown in the section bar and the footer. */
   pages: NavLink[];
+  /** These pages draw their own section menu, so the bar under the header stays away. */
+  ownBar?: boolean;
 }
 
 export const NAV_SECTIONS: NavSection[] = [
@@ -85,24 +85,80 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    href: '/institutional',
-    label: 'Institutional',
-    match: ['/institutional', '/about', '/privacy', '/terms'],
+    href: '/about',
+    label: 'About',
+    match: ['/about', '/institutional', '/privacy', '/terms'],
     pages: [
-      { href: '/institutional', label: 'Institutional' },
-      { href: '/institutional/decision-twin', label: 'Decision Twin' },
-      { href: '/institutional/decision-room', label: 'Decision Room' },
-      { href: '/institutional/workspace/deep-analysis', label: 'Deep Analysis' },
-      // Decision Passport hub; shown while DECISION_PASSPORT_HUB.live is true.
-      ...(DECISION_PASSPORT_HUB.live ? [{ href: DECISION_PASSPORT_HUB.href, label: DECISION_PASSPORT_HUB.label }] : []),
-      { href: '/institutional/trust', label: 'Trust and security' },
       { href: '/about', label: 'About and governance' },
+      { href: '/institutional', label: 'For libraries and faculties' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
+    ],
+  },
+];
+
+/** The Decision Twin's own menu. */
+export const DECISION_TWIN_HOME = '/decision-twin';
+export const DECISION_TWIN_SECTIONS: NavSection[] = [
+  {
+    href: '/institutional/decision-room',
+    label: 'Decision Room',
+    match: ['/institutional/decision-room'],
+    pages: [
+      { href: '/institutional/decision-room', label: 'Your rooms' },
+      { href: '/institutional/decision-room/sample', label: 'Sample room' },
+    ],
+  },
+  {
+    href: '/institutional/workspace/deep-analysis',
+    label: 'Deep Analysis',
+    match: ['/institutional/workspace/deep-analysis'],
+    pages: [{ href: '/institutional/workspace/deep-analysis', label: 'Deep Analysis' }],
+  },
+  ...(DECISION_PASSPORT_HUB.live
+    ? [
+        {
+          href: DECISION_PASSPORT_HUB.href,
+          label: DECISION_PASSPORT_HUB.label,
+          match: [DECISION_PASSPORT_HUB.href],
+          ownBar: true,
+          pages: [
+            { href: DECISION_PASSPORT_HUB.href, label: 'What it is' },
+            { href: '/institutional/decision-passport/verify', label: 'Verify a passport' },
+            { href: '/institutional/decision-passport/policy', label: 'Passport policy' },
+          ],
+        },
+      ]
+    : []),
+  {
+    href: '/institutional/trust',
+    label: 'Trust',
+    match: ['/institutional/trust'],
+    ownBar: true,
+    pages: [
+      { href: '/institutional/trust', label: 'Trust and security' },
+      { href: '/institutional/trust/subprocessors', label: 'Subprocessors' },
+      { href: '/institutional/trust/dpa', label: 'Data processing' },
+      { href: '/institutional/trust/questionnaire', label: 'Security questionnaire' },
+    ],
+  },
+  {
+    href: '/institutional/decision-twin',
+    label: 'Pilot',
+    match: ['/institutional/decision-twin'],
+    pages: [
+      { href: '/institutional/decision-twin', label: 'Status, plans and pricing' },
       { href: '/institutional/decision-twin/terms', label: 'Terms of Sale' },
     ],
   },
 ];
+
+export type Front = 'abrahammoses' | 'decision-twin';
+
+/** Which front door a page stands behind. `/institutional` itself is the record's own governance page. */
+export function frontFor(pathname: string): Front {
+  return pathname === DECISION_TWIN_HOME || pathname.startsWith('/institutional/') ? 'decision-twin' : 'abrahammoses';
+}
 
 export const PRIMARY_NAV: NavLink[] = NAV_SECTIONS.map(({ href, label }) => ({ href, label }));
 
@@ -111,7 +167,13 @@ export const FOOTER_NAV: Array<{ title: string; links: NavLink[] }> = NAV_SECTIO
   links: s.pages,
 }));
 
+export const DECISION_TWIN_FOOTER_NAV: Array<{ title: string; links: NavLink[] }> = [
+  ...DECISION_TWIN_SECTIONS.map((s) => ({ title: s.label, links: s.pages })),
+  { title: 'Members', links: [{ href: '/institutional/workspace', label: 'Evidence workspace' }, { href: '/institutional/workspace/sign-in', label: 'Sign in' }] },
+];
+
 /** The section a path belongs to, if any. */
 export function sectionFor(pathname: string): NavSection | undefined {
-  return NAV_SECTIONS.find((s) => s.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
+  const sections = frontFor(pathname) === 'decision-twin' ? DECISION_TWIN_SECTIONS : NAV_SECTIONS;
+  return sections.find((s) => s.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
 }

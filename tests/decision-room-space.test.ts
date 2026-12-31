@@ -18,7 +18,7 @@ import {
   type RoomDecision,
   type RoomDocument,
 } from '@/lib/decision-room/room';
-import { DECISION_PASSPORT_HUB, FOOTER_NAV, NAV_SECTIONS } from '@/lib/site/nav';
+import { DECISION_PASSPORT_HUB, DECISION_TWIN_SECTIONS, NAV_SECTIONS } from '@/lib/site/nav';
 import * as model from '@/lib/workspace/model';
 
 const doc = (id: string, texts: string[]): RoomDocument => ({
@@ -101,14 +101,10 @@ describe('decision room logic', () => {
   });
 });
 
-describe('institutional menu', () => {
-  const inst = NAV_SECTIONS.find((s) => s.href === '/institutional')!;
+describe('Decision Twin menu', () => {
   it('has clean labels, Deep Analysis, and no dead Decision Passport link before the hub exists', () => {
-    for (const s of NAV_SECTIONS) for (const p of s.pages) expect(p.label, p.label).not.toMatch(/\((proposed|demo|pilot)\)|\bpilot\b/i);
-    expect(inst.pages.map((p) => p.label)).toContain('Deep Analysis');
-    expect(inst.pages.find((p) => p.label === 'Deep Analysis')!.href).toBe('/institutional/workspace/deep-analysis');
-    const hasPassport = inst.pages.some((p) => p.href === DECISION_PASSPORT_HUB.href);
-    expect(hasPassport).toBe(DECISION_PASSPORT_HUB.live);
-    expect(FOOTER_NAV.find((c) => c.title === 'Institutional')!.links).toEqual(inst.pages);
+    for (const s of [...NAV_SECTIONS, ...DECISION_TWIN_SECTIONS]) for (const p of s.pages) expect(p.label, p.label).not.toMatch(/\((proposed|demo|pilot)\)|\bpilot\b/i);
+    expect(DECISION_TWIN_SECTIONS.find((p) => p.label === 'Deep Analysis')!.href).toBe('/institutional/workspace/deep-analysis');
+    expect(DECISION_TWIN_SECTIONS.some((p) => p.href === DECISION_PASSPORT_HUB.href)).toBe(DECISION_PASSPORT_HUB.live);
   });
 });

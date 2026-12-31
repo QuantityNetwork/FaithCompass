@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { CommandPalette } from '@/components/shell/command-palette';
-import { SiteFooter } from '@/components/shell/footer';
+import { DecisionTwinFooter, SiteFooter } from '@/components/shell/footer';
+import { FrontSwitch } from '@/components/shell/front-switch';
 import { SiteHeader } from '@/components/shell/header';
 import { THEME_INIT_SCRIPT } from '@/components/shell/theme';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, canonicalOrigin } from '@/lib/site/config';
@@ -10,6 +11,7 @@ import './site.css';
 import './ds.css';
 import './theme-d.css';
 import './tables.css';
+import './front-twin.css';
 import { FONT_VARIABLES, PRELOAD_FONTS } from './fonts';
 
 export const metadata: Metadata = {
@@ -55,8 +57,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteHeader />
         {children}
-        <SiteFooter />
-        <CommandPalette />
+        <FrontSwitch record={<SiteFooter />} twin={<DecisionTwinFooter />} />
+        {/* The palette searches the scholarly record, so it stays on that side. */}
+        <FrontSwitch record={<CommandPalette />} twin={null} />
       </body>
     </html>
   );
