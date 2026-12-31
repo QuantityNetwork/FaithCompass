@@ -129,7 +129,7 @@ export const NodeSchema = z
     /** For Contradiction. */
     contradictionClass: z.enum(CONTRADICTION_CLASSES).optional(),
     /** Normalised context used to compare values (entity, measure, period, unit, basis, jurisdiction, effective date). */
-    context: z.record(z.string()).optional(),
+    context: z.record(z.string(), z.string()).optional(),
     note: z.string().optional(),
   })
   .strict();
