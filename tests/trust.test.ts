@@ -82,8 +82,8 @@ describe('sub-processors', () => {
   it('cover every third-party host the code calls', () => {
     const known = new Set([...SUBPROCESSORS.flatMap((s) => s.hosts), ...NOT_SUBPROCESSORS.flatMap((n) => n.hosts), ...NON_PROCESSOR_HOSTS]);
     const found = new Set<string>();
-    // The Trust pages link to the providers' own documentation; those links are not calls.
-    for (const f of [...files('src').filter((f) => !/src\/(lib|app\/institutional)\/trust\//.test(f)), 'next.config.mjs']) {
+    // The Trust pages link to the providers' own documentation, and the cases to public filings; those links are not calls.
+    for (const f of [...files('src').filter((f) => !/src\/((lib|app\/institutional)\/trust|lib\/cases)\//.test(f)), 'next.config.mjs']) {
       for (const m of read(f).matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/g)) found.add(m[1]);
     }
     const ownOrDocs = (h: string) => /(^|\.)abrahammoses\.com$|^localhost/.test(h);

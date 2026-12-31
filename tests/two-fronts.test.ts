@@ -28,15 +28,14 @@ describe('two sites', () => {
     for (const l of [...DECISION_TWIN_SECTIONS.flatMap((s) => [s, ...s.pages]), ...DECISION_TWIN_FOOTER_NAV.flatMap((g) => g.links)]) expect(frontFor(l.href.split('#')[0]), l.href).toBe('decision-twin');
   });
 
-  it('links each homepage to the other exactly once, and nothing else on the record’s pages to the Decision Twin', () => {
+  it('links the record’s homepage to the Decision Twin once, nothing else on its pages, and nothing back', () => {
     expect(read('src/app/page.tsx').match(/twinHome\(\)|\/institutional/g)).toEqual(['twinHome()']);
-    expect(read('src/app/institutional/page.tsx').match(/recordHome\(\)/g)).toHaveLength(1);
+    expect(DECISION_TWIN_FOOTER_NAV.flatMap((g) => g.links).some((l) => frontFor(l.href) !== 'decision-twin')).toBe(false);
     for (const f of files('src/app').filter((f) => !f.startsWith('src/app/institutional/') && !f.startsWith('src/app/api/'))) expect(read(f), f).not.toMatch(/href=["'{`]+\/institutional/);
   });
 
   it('never calls the Decision Twin “AbrahamMoses”, outside the frozen passport format and one note in the terms', () => {
     const allowed: Record<string, RegExp> = {
-      'src/app/institutional/page.tsx': /<Link href=\{recordHome\(\)\}>AbrahamMoses<\/Link>/g,
       'src/app/institutional/privacy/page.tsx': /and AbrahamMoses, a\s+research site/g,
       'src/app/institutional/decision-twin/terms/page.tsx': /It was called “AbrahamMoses Decision Twin” until/g,
       'src/app/institutional/decision-passport/spec/page.tsx': /"AbrahamMoses revocation list v1|earlier name, AbrahamMoses\./g,

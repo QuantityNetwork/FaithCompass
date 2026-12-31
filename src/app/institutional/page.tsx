@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AssumptionMeter } from '@/components/decision-twin/assumption-meter';
 import { FRONT_ASSUMPTIONS, FRONT_CASE, LEVERAGE_LIMIT, STRESS_DECLINE, frontFindings, frontScenarios } from '@/lib/decision/front';
-import { PILOT_ENQUIRY_SUBJECT, PLANS, SELLER, TWIN_DESCRIPTION, contactHref, sellerContact } from '@/lib/decision/product';
-import { TWIN_TITLE, legalContact, recordHome, twinHomePath } from '@/lib/site/config';
+import { READINGS, billions, daysBefore, firstWarning, longDate } from '@/lib/cases/silicon-valley-bank';
+import { PILOT_ENQUIRY_SUBJECT, PLANS, TWIN_DESCRIPTION, contactHref, sellerContact } from '@/lib/decision/product';
+import { TWIN_TITLE, legalContact, twinHomePath } from '@/lib/site/config';
 import './twin.css';
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ const STEPS = [
 ];
 
 export default function DecisionTwinHome() {
+  const passed = firstWarning(100)!;
   const findings = frontFindings();
   const pilot = PLANS.find((p) => p.id === 'pilot')!;
   const ask = contactHref(sellerContact(legalContact().general), PILOT_ENQUIRY_SUBJECT);
@@ -66,11 +68,37 @@ export default function DecisionTwinHome() {
         </div>
       </section>
 
+      <section className="dtw-sec am-wrap" aria-labelledby="dtw-real">
+        <header>
+          <h2 id="dtw-real">A real case: Silicon Valley Bank</h2>
+          <p>
+            It was closed on 10 March 2023. A report it had published {daysBefore(passed.filed)} days earlier already showed
+            paper losses on its bonds larger than all its equity.
+          </p>
+        </header>
+        <dl className="dtw-real">
+          {[READINGS[0], passed].map((r) => (
+            <div key={r.source}>
+              <dt>Reported {longDate(r.filed)}</dt>
+              <dd>{Math.round(r.share)}%</dd>
+              <dd>
+                {billions(r.loss)} of paper losses against {billions(r.equity)} of equity
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="dtw-actions">
+          <Link className="dtw-btn" href="/institutional/cases/silicon-valley-bank">
+            See what the case rested on
+          </Link>
+        </p>
+      </section>
+
       <section className="dtw-sec am-wrap" aria-labelledby="dtw-found">
         <header>
           <h2 id="dtw-found">Ten documents, five things the committee should know</h2>
           <p>
-            From the same sample case. The Decision Twin separates a real conflict from two figures that only look like one,
+            From the sample loan above. The Decision Twin separates a real conflict from two figures that only look like one,
             and says what a person has to do next.
           </p>
         </header>
@@ -125,6 +153,7 @@ export default function DecisionTwinHome() {
               <li>Review by a second person, enforced by the system</li>
               <li>Signed passports that can be checked and revoked</li>
               <li>A public sample room on fictional data</li>
+              <li>A real case from public filings, collected by hand</li>
             </ul>
           </div>
           <div>
@@ -173,11 +202,6 @@ export default function DecisionTwinHome() {
           </div>
         </div>
       </section>
-
-      <p className="dtw-origin am-wrap">
-        Built by {SELLER.name} on the method developed for <Link href={recordHome()}>AbrahamMoses</Link>, a public research record where
-        every claim names its source and every disagreement stays visible.
-      </p>
     </main>
   );
 }

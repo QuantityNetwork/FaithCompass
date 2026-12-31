@@ -1,0 +1,76 @@
+{
+  "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000719739.json",
+  "retrieved": "2026-12-31",
+  "unit": "US$ millions",
+  "concepts": {
+    "cost": "HeldToMaturitySecurities",
+    "fair": "HeldToMaturitySecuritiesFairValue",
+    "equity": "StockholdersEquity",
+    "preferred": "PreferredStockValue",
+    "deposits": "Deposits",
+    "afs": "AvailableForSaleSecuritiesDebtSecurities",
+    "cash": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+  },
+  "filings": [
+    {
+      "accession": "0000719739-22-000023",
+      "asOf": "2021-12-31",
+      "cost": 98202.0,
+      "filed": "2022-03-01",
+      "fair": 97227.0,
+      "equity": 16236.0,
+      "preferred": 3646.0,
+      "deposits": 189203.0,
+      "afs": 27221.0,
+      "cash": 14619.0
+    },
+    {
+      "accession": "0000719739-22-000040",
+      "asOf": "2022-03-31",
+      "cost": 98713.0,
+      "filed": "2022-05-06",
+      "fair": 91667.0,
+      "equity": 15980.0,
+      "preferred": 3646.0,
+      "deposits": 198134.0,
+      "afs": 25991.0,
+      "cash": 20606.0
+    },
+    {
+      "accession": "0000719739-22-000055",
+      "asOf": "2022-06-30",
+      "cost": 95820.0,
+      "filed": "2022-08-08",
+      "fair": 84579.0,
+      "equity": 15918.0,
+      "preferred": 3646.0,
+      "deposits": 187945.0,
+      "afs": 26223.0,
+      "cash": 15398.0
+    },
+    {
+      "accession": "0000719739-22-000081",
+      "asOf": "2022-09-30",
+      "cost": 93292.0,
+      "filed": "2022-11-07",
+      "fair": 77370.0,
+      "equity": 15509.0,
+      "preferred": 3646.0,
+      "deposits": 176819.0,
+      "afs": 26711.0,
+      "cash": 13968.0
+    },
+    {
+      "accession": "0000719739-23-000021",
+      "asOf": "2022-12-31",
+      "cost": 91327.0,
+      "filed": "2023-02-24",
+      "fair": 76169.0,
+      "equity": 16004.0,
+      "preferred": 3646.0,
+      "deposits": 173109.0,
+      "afs": 26069.0,
+      "cash": 13803.0
+    }
+  ]
+}

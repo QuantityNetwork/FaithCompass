@@ -192,6 +192,14 @@ addresses (owner decision); `src/lib/site/fronts.mjs` holds the rules and
   homepage at `/institutional`. `npm run test:e2e:split` builds and tests the
   two-address arrangement.
 
+The Decision Twin has one real case beside its fictional sample loan:
+`/institutional/cases/silicon-valley-bank`, collected by hand from the bank’s
+SEC filings, the California regulator’s order and the Federal Reserve’s review.
+Figures, filing dates and links live in `src/lib/cases/silicon-valley-bank.ts`;
+`tests/silicon-valley-bank.test.ts` checks them against the SEC’s own data in
+`tests/fixtures/svb-sec-facts.json` and ties the sentences on the page to them.
+The two homepages are no longer linked from the Decision Twin’s side.
+
 The Decision Twin’s logos are the owner’s artwork (`design/brand/decision-twin/`,
 supplied 31 December 2026). `scripts/brand/trace_sagolik.py` traces them to SVG
 and `scripts/brand/build-twin-icons.mjs` makes the icons and link preview. The
@@ -276,6 +284,7 @@ reference at `/developers`.
 | `tests/api.test.ts` | Every v1 endpoint against its published schema, OpenAPI coverage, error contract, CORS, ETag/304, rate limiting, canonical host, legacy shapes against live fixtures |
 | `tests/mcp.test.ts` | JSON-RPC protocol, every tool against its output schema, transport (batches, notifications, parse errors, version header, GET), official SDK client end to end |
 | `tests/site-links.test.ts` | Every navigation link resolves to a route |
+| `tests/silicon-valley-bank.test.ts` | The Silicon Valley Bank case: figures and filing dates against the SEC’s data, every warning level, the run test, the sentences on the page |
 | `tests/brand.test.ts` | Every brand asset derives from the traced logos; emblem geometry; favicon set |
 | `tests/legacy-redirects.test.ts` | Legacy-host redirects are off by default and never catch `/api`, `/mcp` or `/_next` |
 | `tests/e2e/site.e2e.ts` | Production build in Chromium: server-rendered content, no-JS simulations, sitemap/canonical/robots, 360px layout, console errors, keyboard explorer, lens, local traces, logo, social preview and icons, the emblem introduction (no-JS links, hover and keyboard, reduced motion), axe WCAG 2.2 AA |

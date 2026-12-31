@@ -9,6 +9,7 @@ const PAGES = [
   '/institutional/decision-twin/terms',
   '/institutional/decision-room',
   '/institutional/decision-room/sample',
+  '/institutional/cases/silicon-valley-bank',
   '/institutional/decision-passport',
   '/institutional/decision-passport/anatomy',
   '/institutional/decision-passport/verify',

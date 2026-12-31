@@ -103,10 +103,11 @@ export const DECISION_TWIN_SECTIONS: NavSection[] = [
   {
     href: '/institutional/decision-room',
     label: 'Decision Room',
-    match: ['/institutional/decision-room'],
+    match: ['/institutional/decision-room', '/institutional/cases'],
     pages: [
       { href: '/institutional/decision-room', label: 'Your rooms' },
       { href: '/institutional/decision-room/sample', label: 'Sample room' },
+      { href: '/institutional/cases/silicon-valley-bank', label: 'Silicon Valley Bank case' },
     ],
   },
   {

@@ -116,9 +116,14 @@ describe('in a browser', () => {
     await page.locator('a.dtw-brand').first().click();
     await page.waitForURL(`${TWIN}/`);
     expect(await front()).toBe('decision-twin');
-    await page.locator('main').getByRole('link', { name: 'AbrahamMoses' }).click();
-    await page.waitForURL(`${RECORD}/`);
+    expect(await page.locator('main').innerText()).not.toContain('AbrahamMoses');
+    await page.getByRole('link', { name: 'See what the case rested on' }).click();
+    await page.waitForURL(`${TWIN}/institutional/cases/silicon-valley-bank`);
+    expect(await front()).toBe('decision-twin');
+    await page.goto(`${RECORD}/`, { waitUntil: 'networkidle' });
     expect(await front()).toBe('abrahammoses');
+    await page.locator(`main a[href="${TWIN}/"]`).click();
+    await page.waitForURL(`${TWIN}/`);
     // A members' page on the earlier address: Decision Twin menu, whose links lead to the Decision Twin's own address.
     for (const path of ['/institutional/workspace/sign-in', '/institutional/decision-room', '/institutional/workspace/deep-analysis']) {
       await page.goto(`${RECORD}${path}`, { waitUntil: 'networkidle' });

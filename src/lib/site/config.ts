@@ -102,14 +102,10 @@ export function twinLinkOrigin(): string {
   return split()?.twin ?? '';
 }
 
-/** Links between the two homepages: absolute when they are two sites. */
+/** The Decision Twin's homepage: absolute when the two are separate sites. */
 export function twinHome(): string {
   const s = split();
   return s ? `${s.twin}/` : TWIN_BASE;
-}
-export function recordHome(): string {
-  const s = split();
-  return s ? `${s.record}/` : '/';
 }
 
 /** Where Google sign-in still works until it accepts the Decision Twin's address; null once it has moved or is not split. */

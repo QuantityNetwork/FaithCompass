@@ -113,6 +113,7 @@ const PAGES = [
   '/institutional/decision-room',
   '/institutional/decision-room/sample',
   '/institutional/decision-room/sample?r=P1,P2&g=6',
+  '/institutional/cases/silicon-valley-bank',
   '/institutional/workspace',
   '/institutional/workspace/sign-in',
   PASSPORT_PATH,
@@ -920,6 +921,26 @@ describe('two sites on one host', () => {
     await p.getByLabel('The largest customer renews').uncheck();
     await expect(say.innerText()).resolves.toBe('Two assumptions are wrong. Debt still fits the expected case, but breaks the limit in the stress case.');
     await expect(p.locator('.dtw-meter__row').nth(1).innerText()).resolves.toMatch(/3\.68x over the limit/);
+    await context.close();
+  });
+
+  it('dates the warning and recounts the run on the Silicon Valley Bank case, by mouse and keyboard', async () => {
+    const { context, page: p } = await page();
+    await p.goto(`${base}/institutional`, { waitUntil: 'networkidle' });
+    expect(await p.locator('main').innerText()).not.toContain('AbrahamMoses');
+    await p.getByRole('link', { name: 'See what the case rested on' }).click();
+    await p.waitForURL('**/institutional/cases/silicon-valley-bank');
+    await p.waitForLoadState('networkidle');
+    const [warning, run] = [p.getByRole('status').nth(0), p.getByRole('status').nth(1)];
+    expect(await warning.innerText()).toContain('8 August 2022, 214 days before');
+    await p.getByLabel('Warn me when paper losses reach').focus();
+    await p.keyboard.press('End');
+    expect(await warning.innerText()).toContain('7 November 2022, 123 days before');
+    expect(await run.innerText()).toContain('Short by $32.7B');
+    await p.getByRole('button', { name: '9 March: $42B' }).click();
+    expect(await run.innerText()).toContain('Covered, with $67.3B to spare');
+    await p.getByLabel('Every borrowing line works in time').uncheck();
+    expect(await run.innerText()).toContain('Short by $2.1B');
     await context.close();
   });
 });

@@ -1,0 +1,282 @@
+/* The Silicon Valley Bank case: the homepage's parts (twin.css), a range input, the reasons and the run test. */
+.dtw-svb .dtw-hero h1 {
+  max-width: 15ch;
+  font-size: clamp(34px, 4vw, 56px);
+}
+.dtw-svb__not,
+.dtw-svb__src {
+  margin: 22px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.dtw-range {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-top: 22px;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.dtw-range strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+}
+.dtw-range__in {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.dtw-filings {
+  list-style: none;
+  margin-bottom: 0;
+  padding-inline: 0;
+}
+.dtw-filings .dtw-meter__row:first-child {
+  margin-top: 0;
+}
+.dtw-filings .dtw-meter__row p {
+  font-variant-numeric: tabular-nums;
+}
+
+/* reasons */
+.dtw-reasons {
+  list-style: none;
+  counter-reset: reason;
+  margin: 34px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--ink-strong);
+}
+.dtw-reasons li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 18px clamp(24px, 3.5vw, 56px);
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: reason;
+}
+.dtw-reasons h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.dtw-reasons h3::before {
+  content: counter(reason) '. ';
+}
+.dtw-reasons h4 {
+  margin: 0 0 6px;
+  font: 500 14.5px/1.4 var(--sans);
+  color: var(--muted);
+}
+.dtw-reasons p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.dtw-reasons h3 + p {
+  margin-top: 8px;
+}
+.dtw a.dtw-cite {
+  font-size: 14.5px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.dtw-reasons .dtw-cite {
+  display: inline-block;
+  margin-right: 12px;
+}
+
+/* run test */
+.dtw-sec > .dtw-case {
+  margin-top: 34px;
+}
+.dtw-run {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(28px, 5vw, 72px);
+}
+.dtw-run .dtw-range {
+  margin-top: 0;
+}
+.dtw-run__set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.dtw-run__set button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  font: 500 15px/1.2 var(--sans);
+  color: var(--ink-strong);
+  cursor: pointer;
+}
+.dtw-run__set button:hover {
+  border-color: var(--ink-strong);
+}
+.dtw-run__set button[aria-pressed='true'] {
+  border-color: var(--ink-strong);
+  box-shadow: inset 0 0 0 1px var(--ink-strong);
+}
+.dtw-run__set button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.dtw-run__bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 30px;
+  margin-top: 8px;
+  background: var(--accent-bg);
+}
+.dtw-run__bar > span:not(.dtw-meter__line) {
+  flex: none;
+  transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dtw-run .is-cash {
+  background: var(--accent);
+}
+.dtw-run .is-afs {
+  background: color-mix(in srgb, var(--accent) 68%, var(--surface));
+}
+.dtw-run .is-lines {
+  background: color-mix(in srgb, var(--accent) 40%, var(--surface));
+}
+.dtw-run__key {
+  margin: 20px 0 0;
+}
+.dtw-run__key > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15.5px;
+}
+.dtw-run__key dt {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--ink-2);
+}
+.dtw-run__key dd {
+  flex-shrink: 0;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+}
+.dtw-run__key .is-out dt,
+.dtw-run__key .is-out dd {
+  font-weight: 400;
+  color: var(--muted);
+}
+.dtw-run__chip {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.dtw-run__chip.is-asked {
+  width: 0;
+  margin-inline: 5px;
+  border-left: 2px dashed var(--ink-strong);
+}
+
+/* peers and sources */
+.dtw-peers {
+  width: 100%;
+  margin-top: 34px;
+  border-collapse: collapse;
+  border-top: 2px solid var(--ink-strong);
+}
+.dtw-peers th,
+.dtw-peers td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  color: var(--ink-2);
+}
+.dtw-peers thead th {
+  font-size: 15px;
+  color: var(--muted);
+}
+.dtw-peers td {
+  width: 22%;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-strong);
+}
+.dtw-sources {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--ink-strong);
+}
+.dtw-sources li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 10em;
+  gap: 2px 24px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15.5px;
+  color: var(--muted);
+}
+.dtw-sources a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .dtw-svb .dtw-hero h1 {
+    max-width: 18ch;
+  }
+}
+@media (max-width: 820px) {
+  .dtw-reasons li,
+  .dtw-run,
+  .dtw-sources li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dtw-peers td {
+    width: 24%;
+  }
+}
+@media (max-width: 350px) {
+  .dtw-filings .dtw-meter__row p {
+    gap: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+@media print {
+  .dtw-run__bar,
+  .dtw-run__bar > span,
+  .dtw-run__chip {
+    print-color-adjust: exact;
+  }
+  .dtw-reasons li,
+  .dtw-peers tr,
+  .dtw-sources li {
+    break-inside: avoid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dtw-run__bar > span:not(.dtw-meter__line) {
+    transition: none;
+  }
+}
