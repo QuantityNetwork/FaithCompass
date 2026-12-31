@@ -266,6 +266,16 @@ textarea {
     box-shadow: 0 24px 48px -28px rgba(9, 17, 33, 0.35);
     font-size: 16px;
   }
+  /* The desktop rule above zeroes the side padding; inside the panel each link needs it back. */
+  .am-nav a,
+  .am-nav a:hover,
+  .am-nav a[aria-current] {
+    padding: 13px 20px;
+    background: none;
+  }
+  .am-nav a[aria-current] {
+    box-shadow: inset 3px 0 0 var(--brand-gold);
+  }
   .am-menu-btn {
     font: 600 14px var(--sans);
     color: var(--ink);

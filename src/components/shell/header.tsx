@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NAV_SECTIONS, sectionFor } from '@/lib/site/nav';
 import { SearchIcon } from './icons';
 import { openPalette } from './theme';
@@ -17,8 +17,16 @@ export function SiteHeader() {
   const section = sectionFor(pathname);
   const [open, setOpen] = useState(false);
   const [mod, setMod] = useState('Ctrl');
+  const subnav = useRef<HTMLDivElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+  // On a phone the section links scroll sideways: bring the current page into view, without moving the page itself.
+  useEffect(() => {
+    const row = subnav.current;
+    const here = row?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!row || !here) return;
+    row.scrollLeft = Math.max(0, here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2);
+  }, [pathname]);
   useEffect(() => {
     if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setMod('⌘');
   }, []);
@@ -66,7 +74,7 @@ export function SiteHeader() {
       </div>
       {subpages ? (
         <nav className="am-subnav" aria-label={`${section!.label} pages`}>
-          <div className="am-wrap am-subnav__in">
+          <div className="am-wrap am-subnav__in" ref={subnav}>
             <span className="am-subnav__label" aria-hidden="true">
               {section!.label}
             </span>

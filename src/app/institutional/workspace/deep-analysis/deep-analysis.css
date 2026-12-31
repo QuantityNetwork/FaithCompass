@@ -24,7 +24,8 @@
 
 .da-masthead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 2px solid var(--da-navy); }
 .da-masthead__logo { display: block; width: min(433px, 70vw); height: auto; }
-.da-masthead__status { margin: 0; font: 600 11px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--da-navy); border: 1px solid var(--da-navy); padding: 6px 10px; }
+.da-masthead__status { margin: 0; font: 600 11px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--da-navy); border: 1px solid var(--da-navy); padding: 6px 10px; white-space: nowrap; }
+@media (max-width: 560px) { .da-masthead { flex-wrap: wrap; } }
 .da-intro { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 32px; padding: 34px 0 30px; border-bottom: 1px solid var(--da-rule); }
 @media (max-width: 860px) { .da-intro { grid-template-columns: 1fr; gap: 12px; } }
 .da-intro h1 { margin: 0; font: 400 44px/1.05 var(--serif); color: var(--da-navy); letter-spacing: -0.01em; }

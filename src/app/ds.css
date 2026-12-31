@@ -579,10 +579,13 @@ kbd,
   width: auto;
 }
 .am-brand .on-light,
-:root:not([data-theme='dark']) .am-brand .on-dark {
+.brand-logo .on-light,
+:root:not([data-theme='dark']) .am-brand .on-dark,
+:root:not([data-theme='dark']) .brand-logo .on-dark {
   display: none;
 }
-:root:not([data-theme='dark']) .am-brand .on-light {
+:root:not([data-theme='dark']) .am-brand .on-light,
+:root:not([data-theme='dark']) .brand-logo .on-light {
   display: block;
 }
 .am-nav {
@@ -2204,6 +2207,35 @@ kbd,
 .dr-steps li::before {
   content: counter(dr) '. ';
   color: var(--accent);
+}
+/* The step links land below the sticky header, which is two rows tall here. */
+.dr .am-section {
+  scroll-margin-top: 112px;
+}
+/* Long reference tables in the sample room: folded on phones, where a row becomes a card and one table can
+   run to five screens; always open on wider screens and in print. Browsers without ::details-content keep
+   the fold at every width, so nothing is ever out of reach. */
+.dr-fold {
+  margin-block: 16px;
+}
+.dr-fold > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font: 600 15px/1.4 var(--sans);
+  color: var(--ink-strong);
+}
+@supports selector(::details-content) {
+  @media (min-width: 721px), print {
+    .dr-fold {
+      margin-block: 0;
+    }
+    .dr-fold > summary {
+      display: none;
+    }
+    .dr-fold::details-content {
+      content-visibility: visible;
+    }
+  }
 }
 .dr-docs {
   list-style: none;

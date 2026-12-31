@@ -521,6 +521,117 @@ describe('research workspace', () => {
   });
 });
 
+describe('site review, December 2026', () => {
+  /** Path only: static pages carry the origin they were built with, which is not the test server's port. */
+  const canonicalPath = (html: string) => {
+    const href = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    return href ? new URL(href).pathname : null;
+  };
+
+  it('gives every evidence page its own title, description and canonical address', async () => {
+    const seen = new Map<string, string>();
+    const paths = ['/evidence', '/evidence/method'];
+    const index = await (await fetch(`${base}/evidence`)).text();
+    const analyses = [...new Set([...index.matchAll(/class="index-card" href="([^"]+)"/g)].map((m) => m[1]))];
+    expect(analyses.length).toBe(5);
+    for (const a of analyses) {
+      const html = await (await fetch(`${base}${a}`)).text();
+      paths.push(a, ...new Set([...html.matchAll(/href="(\/evidence\/(?:claim\/[^"/]+|analysis\/[^"]+\/sources))"/g)].map((m) => m[1])));
+    }
+    expect(paths.length).toBeGreaterThan(20);
+    for (const path of paths) {
+      const html = await (await fetch(`${base}${path}`)).text();
+      expect(canonicalPath(html), path).toBe(path);
+      const title = html.match(/<title>([^<]+)</)![1];
+      expect(seen.get(title), `${path} shares its title`).toBeUndefined();
+      seen.set(title, path);
+      expect(html.match(/<meta name="description" content="([^"]+)"/)![1].length, path).toBeGreaterThan(40);
+    }
+    const card = await (await fetch(`${base}/evidence/claim/analysis-daniel-12-1-claim-1/card`)).text();
+    expect(canonicalPath(card)).toBe('/evidence/claim/analysis-daniel-12-1-claim-1');
+  });
+
+  it('lists only pages in the sitemap that name themselves as canonical', async () => {
+    const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => !u.includes('/claims/AM-'));
+    expect(urls).toContain(`${base}/institutional/trust`);
+    expect(urls).toContain(`${base}/evidence/daniel/12/1`);
+    await Promise.all(
+      urls.map(async (u) => {
+        const res = await fetch(u);
+        expect(res.status, u).toBe(200);
+        expect(canonicalPath(await res.text()), u).toBe(new URL(u).pathname);
+      }),
+    );
+  });
+
+  it('answers a free question in the visitor’s own words', async () => {
+    const { context, page: p } = await page();
+    await p.goto(`${base}/`);
+    await p.getByLabel('Research question').first().fill('Is Jesus the Son of God?');
+    await p.getByRole('button', { name: 'Research', exact: true }).first().click();
+    await p.waitForURL(/\/research\?q=/);
+    await expect(p.locator('h1').textContent()).resolves.toBe('Records matching “Jesus Son God”');
+    await context.close();
+  });
+
+  it('answers “Which religion is true?” with an explanation, not with one tradition’s records', async () => {
+    const html = await (await fetch(`${base}/research?q=${encodeURIComponent('Which religion is true?')}`)).text();
+    expect(html).toContain('cannot meaningfully assign a single truth percentage');
+    expect(html).not.toMatch(/href="\/claims\/AM-CLAIM/);
+    expect(html).not.toContain('Nothing in the record.');
+  });
+
+  it('fits a phone: menu text clear of the edge, badge on one line, current section link in view, long tables folded', async () => {
+    const { context, page: p } = await page({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+    await p.goto(`${base}/`);
+    await p.getByRole('button', { name: 'Menu' }).click();
+    const inset = await p.evaluate(() => {
+      const nav = document.querySelector('.am-nav')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('.am-nav a')!);
+      return range.getBoundingClientRect().left - nav.left;
+    });
+    expect(inset).toBeGreaterThanOrEqual(16);
+
+    await p.goto(`${base}/institutional/workspace/deep-analysis`);
+    expect((await p.locator('.da-masthead__status').boundingBox())!.height).toBeLessThan(32);
+
+    await p.goto(`${base}/institutional/trust`);
+    const link = p.locator('.am-subnav a[aria-current="page"]');
+    await expect.poll(async () => { const b = (await link.boundingBox())!; return b.x >= 0 && b.x + b.width <= 375; }).toBe(true);
+
+    await p.goto(`${base}/institutional/decision-room/sample`);
+    const table = p.locator('#graph table');
+    expect(await table.isVisible()).toBe(false);
+    await p.locator('#graph .dr-fold > summary').click();
+    expect(await table.isVisible()).toBe(true);
+    await context.close();
+  });
+
+  it('shows the logo on the evidence card in the rendering that suits the theme', async () => {
+    for (const [colour, scheme] of [['navy', null], ['ivory', 'dark']] as const) {
+      const { context, page: p } = await page();
+      await p.goto(`${base}/evidence/claim/analysis-daniel-12-1-claim-1/card`);
+      if (scheme) await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), scheme);
+      const shown = await p.locator('.share-card .brand-logo img').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('src')));
+      expect(shown).toEqual([`/brand/abrahammoses-logo-${colour}.svg`]);
+      await context.close();
+    }
+  });
+
+  it('keeps every sample-room table open on a wide screen', async () => {
+    const { context, page: p } = await page();
+    await p.goto(`${base}/institutional/decision-room/sample`);
+    for (const id of ['decision', 'calculations', 'contradictions', 'graph']) {
+      const fold = p.locator(`#${id} .dr-fold`).first();
+      expect(await fold.locator('table').isVisible(), id).toBe(true);
+      expect(await fold.locator('summary').isVisible(), id).toBe(false);
+    }
+    await context.close();
+  });
+});
+
 describe('decision room', () => {
   it('is a space for workspace decisions, with the synthetic case as a sample room; old scenario links still land on it', async () => {
     const html = await (await fetch(`${base}/institutional/decision-room`)).text();

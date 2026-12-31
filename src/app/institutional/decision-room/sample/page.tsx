@@ -47,6 +47,7 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
   const args = chamber(ev, a);
   const conflicts = contradictionsView();
   const conditions = nodes.filter((n) => n.kind === 'condition');
+  const metrics = nodes.filter((n) => n.kind === 'metric' || n.kind === 'effective');
   const judgment = conditions.filter((n) => n.status === 'NEEDS_HUMAN_JUDGMENT' || n.status === 'EVIDENCE_MISSING');
   const passportId = issuePassportId(a, new Date());
   const config = decisionConfiguration(a);
@@ -162,37 +163,40 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
               </ul>
             </dd>
           </dl>
-          <div className="table-wrap">
-            <table className="table table--stack">
-              <caption className="am-sr">Assumption states: fixed, adjustable and disputed</caption>
-              <thead>
-                <tr>
-                  <th scope="col">State</th>
-                  <th scope="col">Assumption</th>
-                  <th scope="col">Value</th>
-                  <th scope="col">Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {config.assumptions.map((x) => (
-                  <tr key={x.label}>
-                    <td data-label="State">
-                      <span className="am-mono">{x.state.toLowerCase()}</span>
-                    </td>
-                    <td data-label="Assumption">
-                      {x.label}
-                      <br />
-                      <span className="am-tiny">{x.note}</span>
-                    </td>
-                    <td data-label="Value">{x.value}</td>
-                    <td data-label="Source" className="am-mono">
-                      {x.source}
-                    </td>
+          <details className="dr-fold">
+            <summary>Show all {config.assumptions.length} assumptions and their sources</summary>
+            <div className="table-wrap">
+              <table className="table table--stack">
+                <caption className="am-sr">Assumption states: fixed, adjustable and disputed</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">Assumption</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Source</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {config.assumptions.map((x) => (
+                    <tr key={x.label}>
+                      <td data-label="State">
+                        <span className="am-mono">{x.state.toLowerCase()}</span>
+                      </td>
+                      <td data-label="Assumption">
+                        {x.label}
+                        <br />
+                        <span className="am-tiny">{x.note}</span>
+                      </td>
+                      <td data-label="Value">{x.value}</td>
+                      <td data-label="Source" className="am-mono">
+                        {x.source}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <details className="dr-details">
             <summary>Default workspace settings (reference; read-only)</summary>
             <p className="am-tiny">
@@ -359,21 +363,21 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
               Every figure, its formula and its inputs
             </h2>
           </div>
-          <div className="table-wrap">
-            <table className="table table--stack">
-              <caption className="am-sr">Calculations</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Measure</th>
-                  <th scope="col">Value</th>
-                  <th scope="col">Formula</th>
-                  <th scope="col">Inputs</th>
-                </tr>
-              </thead>
-              <tbody>
-                {nodes
-                  .filter((n) => n.kind === 'metric' || n.kind === 'effective')
-                  .map((n) => (
+          <details className="dr-fold" open={trace.changes.length > 0}>
+            <summary>Show all {metrics.length} calculations</summary>
+            <div className="table-wrap">
+              <table className="table table--stack">
+                <caption className="am-sr">Calculations</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Measure</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Formula</th>
+                    <th scope="col">Inputs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics.map((n) => (
                     <tr key={n.id}>
                       <td data-label="Measure">
                         {n.label} <Changed id={n.id} />
@@ -387,9 +391,10 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
                       </td>
                     </tr>
                   ))}
-              </tbody>
-            </table>
-          </div>
+                </tbody>
+              </table>
+            </div>
+          </details>
         </section>
 
         <section className="am-section" id="conditions" aria-labelledby="cond-title">
@@ -494,41 +499,44 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
               <h3 className="am-h3" id={`${c.id}-t`}>
                 <span className="am-mono">{c.id}</span> {c.title} <ClassChip cls={c.class} />
               </h3>
-              <div className="table-wrap">
-                <table className="table table--stack">
-                  <caption className="am-sr">Side-by-side comparison for {c.id}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Document</th>
-                      <th scope="col">Field</th>
-                      <th scope="col">Value</th>
-                      <th scope="col">Period</th>
-                      <th scope="col">Basis</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[c.a, c.b].map((s, i) =>
-                      s ? (
-                        <tr key={s.doc + s.field}>
-                          <td data-label="Document">
-                            <span className="am-mono">{s.doc}</span> {s.docTitle}
-                          </td>
-                          <td data-label="Field">{s.label}</td>
-                          <td data-label="Value">{fmtValue(s.value, s.unit)}</td>
-                          <td data-label="Period">{s.period ?? '—'}</td>
-                          <td data-label="Basis">{s.basis ?? '—'}</td>
-                        </tr>
-                      ) : (
-                        <tr key={`missing-${i}`}>
-                          <td data-label="Document" colSpan={5}>
-                            No document in the data room supports this value.
-                          </td>
-                        </tr>
-                      ),
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <details className="dr-fold">
+                <summary>Compare the entries side by side</summary>
+                <div className="table-wrap">
+                  <table className="table table--stack">
+                    <caption className="am-sr">Side-by-side comparison for {c.id}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Document</th>
+                        <th scope="col">Field</th>
+                        <th scope="col">Value</th>
+                        <th scope="col">Period</th>
+                        <th scope="col">Basis</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[c.a, c.b].map((s, i) =>
+                        s ? (
+                          <tr key={s.doc + s.field}>
+                            <td data-label="Document">
+                              <span className="am-mono">{s.doc}</span> {s.docTitle}
+                            </td>
+                            <td data-label="Field">{s.label}</td>
+                            <td data-label="Value">{fmtValue(s.value, s.unit)}</td>
+                            <td data-label="Period">{s.period ?? '—'}</td>
+                            <td data-label="Basis">{s.basis ?? '—'}</td>
+                          </tr>
+                        ) : (
+                          <tr key={`missing-${i}`}>
+                            <td data-label="Document" colSpan={5}>
+                              No document in the data room supports this value.
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
               <p>{c.reasoning}</p>
               <p className="am-tiny">
                 <strong>Needs:</strong> {c.humanAction}
@@ -554,35 +562,38 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
             Every derived node and the nodes it reads. A change propagates only along these edges; the test suite checks that
             nothing outside them moves.
           </p>
-          <div className="table-wrap">
-            <table className="table table--stack">
-              <caption className="am-sr">Dependency graph</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Node</th>
-                  <th scope="col">Kind</th>
-                  <th scope="col">Depends on</th>
-                  <th scope="col">Now</th>
-                </tr>
-              </thead>
-              <tbody>
-                {nodes
-                  .filter((n) => n.deps.length > 0)
-                  .map((n) => (
-                    <tr key={n.id}>
-                      <td data-label="Node" className="mono">
-                        {n.id} <Changed id={n.id} />
-                      </td>
-                      <td data-label="Kind">{n.kind}</td>
-                      <td data-label="Depends on" className="mono">
-                        {n.deps.join(', ')}
-                      </td>
-                      <td data-label="Now">{n.kind === 'conclusion' ? 'see Conditions' : n.display}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+          <details className="dr-fold">
+            <summary>Show every node and what it reads</summary>
+            <div className="table-wrap">
+              <table className="table table--stack">
+                <caption className="am-sr">Dependency graph</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Node</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Depends on</th>
+                    <th scope="col">Now</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {nodes
+                    .filter((n) => n.deps.length > 0)
+                    .map((n) => (
+                      <tr key={n.id}>
+                        <td data-label="Node" className="mono">
+                          {n.id} <Changed id={n.id} />
+                        </td>
+                        <td data-label="Kind">{n.kind}</td>
+                        <td data-label="Depends on" className="mono">
+                          {n.deps.join(', ')}
+                        </td>
+                        <td data-label="Now">{n.kind === 'conclusion' ? 'see Conditions' : n.display}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </section>
 
         <section className="am-section" id="human" aria-labelledby="human-title">
