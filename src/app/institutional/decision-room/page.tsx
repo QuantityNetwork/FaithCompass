@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { TwinPrintLogo } from '@/components/shell/twin-logo';
 import { DecisionRoomApp } from '@/components/decision-room/room-app';
 import { parseRoomParams } from '@/lib/decision-room/room';
 import '../workspace/workspace.css';
@@ -26,7 +27,7 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
     <main id="main" className="ws da-page rm-page">
       <div className="da-wrap">
         <header className="da-masthead">
-          <p className="da-masthead__name">Decision Twin by Sagolik</p>
+          <TwinPrintLogo className="da-masthead__logo" />
         </header>
         <div className="da-intro">
           <h1>Decision Room</h1>

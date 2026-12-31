@@ -13,7 +13,7 @@ export function GET() {
       start_url: twinHomePath(),
       display: 'standalone',
       background_color: '#ffffff',
-      theme_color: '#091121',
+      theme_color: '#ffffff',
       icons: [icon(192), icon(512), icon(512, 'maskable')],
     },
     { headers: { 'content-type': 'application/manifest+json' } },

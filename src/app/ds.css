@@ -2354,6 +2354,26 @@ kbd,
   gap: 8px;
   align-items: center;
 }
+/* The passport carries its logo on white in both themes: the artwork is made for white. */
+.dr-passport .dr-passport__logo {
+  margin: 0 0 22px;
+  line-height: 0;
+}
+.dr-passport__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 56px;
+  object-fit: contain;
+  object-position: left;
+}
+[data-theme='dark'] .dr-passport__img {
+  box-sizing: content-box;
+  max-width: calc(100% - 36px);
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #fff;
+}
 .dr-meta {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

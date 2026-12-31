@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PrintButton } from '@/components/decision/print-button';
+import { PassportLogo } from '@/components/shell/twin-logo';
 import { ClassChip, ConditionChip, SyntheticNotice } from '@/components/decision/ui';
 import type { ConditionStatus } from '@/lib/decision/engine';
 import { PassportIdError, UnsupportedVersionError, buildPassport } from '@/lib/decision/passport';
@@ -52,7 +53,10 @@ export default async function PassportPage({ params }: { params: Promise<{ id: s
     <main id="main" className="am-page dr dr-passport">
       <div className="am-wrap">
         <header className="am-page__head">
-          <p className="am-eyebrow">Decision Twin by Sagolik · Decision Passport · Simulated</p>
+          <p className="dr-passport__logo">
+            <PassportLogo className="dr-passport__img" />
+          </p>
+          <p className="am-eyebrow">Simulated decision</p>
           <h1 className="am-h1">{p.title}</h1>
           <SyntheticNotice />
         </header>

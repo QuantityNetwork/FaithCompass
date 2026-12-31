@@ -114,4 +114,7 @@
 /* A short identifier fragment stays on one line instead of breaking mid-word at narrow widths. */
 .dp-nowrap { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .dp-printname { display: none; }
-@media print { .dp-printname { display: block; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--dp-navy); font: 600 14px/1.2 var(--sans); color: var(--dp-navy); } }
+@media print { .dp-printname { display: block; width: auto; height: 34px; margin: 0 0 16px; } }
+.dp-masthead { display: inline-block; line-height: 0; margin-bottom: 18px; }
+.dp-masthead__logo { display: block; width: auto; height: 56px; max-width: 100%; }
+@media (max-width: 480px) { .dp-masthead__logo { height: 44px; } }

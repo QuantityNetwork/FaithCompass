@@ -8,6 +8,7 @@ import { useAppPath } from './app-path';
 import { SearchIcon } from './icons';
 import { openPalette } from './theme';
 import { ThemeToggle } from './theme-toggle';
+import { TwinLogo } from './twin-logo';
 
 /** Logo dimensions (one-line wordmark), as on the production masthead: 28px high. */
 const LOGO_W = 215;
@@ -43,8 +44,7 @@ export function SiteHeader({ twinHome, twinOrigin }: { twinHome: string; twinOri
       <div className="am-wrap am-hdr__in">
         {twin ? (
           <Link href={twinHome} className="dtw-brand" aria-label="Decision Twin home">
-            <span className="dtw-brand__n">Decision Twin</span>
-            <span className="dtw-brand__by">by Sagolik</span>
+            <TwinLogo compact />
           </Link>
         ) : (
           <Link href="/" className="am-brand" aria-label="AbrahamMoses home">

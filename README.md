@@ -192,6 +192,12 @@ addresses (owner decision); `src/lib/site/fronts.mjs` holds the rules and
   homepage at `/institutional`. `npm run test:e2e:split` builds and tests the
   two-address arrangement.
 
+The Decision Twin’s logos are the owner’s artwork (`design/brand/decision-twin/`,
+supplied 31 December 2026). `scripts/brand/trace_sagolik.py` traces them to SVG
+and `scripts/brand/build-twin-icons.mjs` makes the icons and link preview. The
+artwork is made for white; the `-on-dark` files have the same outlines with the
+navy parts light, for dark mode.
+
 ## The record and the editorial workflow
 
 ```

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { PassportLogo } from '@/components/shell/twin-logo';
 import { DpSubnav } from './nav';
 import './passport.css';
 
@@ -6,8 +8,9 @@ export default function DecisionPassportLayout({ children }: { children: ReactNo
   return (
     <main id="main" className="dp-page">
       <div className="dp-wrap">
-        {/* Names the product on a printout; on screen the site header does. */}
-        <p className="dp-printname">Decision Twin by Sagolik</p>
+        <Link className="dp-masthead" href="/institutional/decision-passport">
+          <PassportLogo className="dp-masthead__logo" />
+        </Link>
         <DpSubnav />
         {children}
       </div>

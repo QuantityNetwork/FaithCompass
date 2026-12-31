@@ -24,7 +24,7 @@
 
 /* Names the product on a printed or saved report; on screen the site header does. */
 .da-masthead { display: none; }
-.da-masthead__name { margin: 0; font: 600 16px/1.2 var(--sans); color: var(--da-navy); }
+.da-masthead__logo { display: block; width: auto; height: 34px; }
 .da-intro { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 32px; padding: 34px 0 30px; border-bottom: 1px solid var(--da-rule); }
 @media (max-width: 860px) { .da-intro { grid-template-columns: 1fr; gap: 12px; } }
 .da-intro h1 { margin: 0; font: 400 44px/1.05 var(--serif); color: var(--da-navy); letter-spacing: -0.01em; }

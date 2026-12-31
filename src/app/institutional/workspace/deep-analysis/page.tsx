@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { TwinPrintLogo } from '@/components/shell/twin-logo';
 import { DeepAnalysisApp } from '@/components/deep-analysis/deep-analysis-app';
 import '../workspace.css';
 import './deep-analysis.css';
@@ -15,7 +16,7 @@ export default function DeepAnalysisPage() {
     <main id="main" className="ws da-page">
       <div className="da-wrap">
         <header className="da-masthead">
-          <p className="da-masthead__name">Decision Twin by Sagolik</p>
+          <TwinPrintLogo className="da-masthead__logo" />
         </header>
         <div className="da-intro">
           <h1>Deep Analysis</h1>

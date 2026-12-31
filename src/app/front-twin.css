@@ -39,41 +39,40 @@ html:has(.am-hdr[data-front='decision-twin']) .am-btn--gold:hover {
   color: var(--bg);
 }
 
-/* masthead: navy in both themes */
+/* masthead: white, the ground the logo is drawn for; navy with the light-lettered logo in dark mode */
 .am-hdr[data-front='decision-twin'] {
-  --ink: #e7ecf4;
-  --ink-strong: #ffffff;
+  background: #fff;
+}
+html[data-theme='dark'] .am-hdr[data-front='decision-twin'] {
   --muted: #b4c0d2;
   --line: #22304d;
   --line-2: #44557a;
   --accent: #b9d0f0;
-  --brand-gold: #9dbde8;
   --gold-dim: #44557a;
   --focus: #b9d0f0;
   --surface: #131d35;
   --bg: #091121;
   background: #091121;
-  color: var(--ink);
 }
 .dtw-brand {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
+  display: block;
   flex-shrink: 0;
-  color: var(--ink-strong);
-  text-decoration: none;
-  white-space: nowrap;
+  line-height: 0;
 }
-.dtw-brand__n {
-  font: 600 20px/1.2 var(--sans);
-  letter-spacing: -0.015em;
+.dtw-logo img {
+  display: block;
+  width: auto;
+  height: 42px;
 }
-.dtw-brand__by {
-  font: 400 14.5px/1.2 var(--sans);
-  color: var(--muted);
+.site-footer .dtw-logo img {
+  height: 46px;
 }
-.site-footer .dtw-brand:hover {
-  text-decoration: none;
+.dtw-logo--dark,
+html[data-theme='dark'] .dtw-logo--light {
+  display: none;
+}
+html[data-theme='dark'] .dtw-logo--dark {
+  display: block;
 }
 .dtw-signin {
   padding: 7px 14px;
@@ -87,8 +86,46 @@ html:has(.am-hdr[data-front='decision-twin']) .am-btn--gold:hover {
 .dtw-signin:hover {
   border-color: var(--accent);
 }
-@media (max-width: 420px) {
-  .am-hdr .dtw-brand__by {
+/* Beside the logo, the menu needs the room its gaps take on a small laptop. */
+.am-hdr[data-front='decision-twin'] .am-nav a {
+  white-space: nowrap;
+}
+@media (min-width: 901px) {
+  .am-hdr[data-front='decision-twin'] .am-hdr__in {
+    padding-block: 17px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .am-hdr[data-front='decision-twin'] .am-hdr__in {
+    gap: 20px;
+  }
+  .am-hdr[data-front='decision-twin'] .am-nav {
+    gap: 16px;
+  }
+  .am-hdr .dtw-logo img {
+    height: 35px;
+  }
+}
+@media (max-width: 480px) {
+  .am-hdr[data-front='decision-twin'] .am-hdr__in {
+    gap: 12px;
+  }
+  /* As large as the row allows beside the three buttons. */
+  .am-hdr .dtw-logo img {
+    width: min(calc(100vw - 240px), 168px);
+    height: auto;
+  }
+}
+@media (max-width: 340px) {
+  .am-hdr .dtw-logo img {
+    width: 34px;
+  }
+}
+@media print {
+  html[data-theme='dark'] .dtw-logo--light {
+    display: block;
+  }
+  html[data-theme='dark'] .dtw-logo--dark {
     display: none;
   }
 }

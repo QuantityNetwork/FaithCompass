@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SELLER_LINE, VAT_NOTE, sellerContact, contactHref } from '@/lib/decision/product';
 import { DECISION_TWIN_FOOTER_NAV, FOOTER_NAV, twinHref } from '@/lib/site/nav';
 import { OPERATOR, SITE_NAME, SITE_TAGLINE, legalContact, twinHome, twinLinkOrigin } from '@/lib/site/config';
+import { TwinLogo } from './twin-logo';
 
 /** The production colophon, unchanged in look: logo and gold tagline, gold column heads, legal note. */
 export function SiteFooter() {
@@ -58,8 +59,7 @@ export function DecisionTwinFooter() {
       <div className="am-wrap">
         <div className="site-footer__brand">
           <Link href={twinHome()} className="dtw-brand" aria-label="Decision Twin home">
-            <span className="dtw-brand__n">Decision Twin</span>
-            <span className="dtw-brand__by">by Sagolik</span>
+            <TwinLogo />
           </Link>
         </div>
         <div className="site-footer__grid">

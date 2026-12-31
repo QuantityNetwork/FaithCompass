@@ -889,6 +889,28 @@ describe('two sites on one host', () => {
     await context.close();
   });
 
+  it('shows the owner’s logos, whole and in the rendering that suits theme and width, on a header that fits a phone', async () => {
+    const seen = async (width: number, theme: string, path: string) => {
+      const { context, page: p, errors } = await page({ viewport: { width, height: 800 } });
+      await p.goto(`${base}${path}`);
+      await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+      await p.waitForLoadState('networkidle');
+      const logos = await p.locator('img').evaluateAll((els) => (els as HTMLImageElement[]).filter((e) => e.offsetWidth > 0).map((e) => ({ file: e.currentSrc.split('/').pop(), shape: e.naturalWidth / e.naturalHeight, drawn: e.clientWidth / e.clientHeight })));
+      for (const l of logos) expect(Math.abs(l.shape / l.drawn - 1), `${l.file} at ${width}`).toBeLessThan(0.03);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} at ${width}`).toBeLessThanOrEqual(0);
+      expect(await p.locator('.am-hdr__in').evaluate((e) => e.clientHeight), `header at ${width}`).toBeLessThan(80);
+      expect(errors).toEqual([]);
+      await context.close();
+      return logos.map((l) => l.file);
+    };
+    const [wide, dark, laptop, phone, narrow] = await Promise.all([seen(1280, 'light', '/institutional'), seen(1280, 'dark', '/institutional'), seen(912, 'light', '/institutional'), seen(375, 'dark', '/institutional'), seen(320, 'light', '/institutional/decision-passport')]);
+    expect(wide).toEqual(['decision-twin-logo-by-sagolik.svg', 'decision-twin-logo-by-sagolik.svg']);
+    expect(dark).toEqual(['decision-twin-logo-on-dark.svg', 'decision-twin-logo-on-dark.svg']);
+    expect(laptop).toEqual(wide);
+    expect(phone).toEqual(['decision-twin-compact-on-dark.svg', 'decision-twin-logo-on-dark.svg']);
+    expect(narrow).toEqual(['decision-twin-mark.svg', 'decision-passport-logo-by-sagolik.svg', 'decision-twin-logo-by-sagolik.svg']);
+  });
+
   it('recomputes the sample case when an assumption is unticked', async () => {
     const { context, page: p } = await page();
     await p.goto(`${base}/institutional`, { waitUntil: 'networkidle' });
