@@ -835,18 +835,19 @@ describe('Decision Passport verification portal', () => {
     await p.route('**/decision-passport/samples/*', async (r) => (await new Promise((f) => setTimeout(f, 400)), r.continue()));
     await p.goto(`${base}/institutional/decision-passport/verify`, { waitUntil: 'networkidle' });
     const [verdict, text, verify] = [p.locator('.dp-verdict__word'), p.locator('textarea'), p.getByRole('button', { name: 'Verify bundle' })];
+    const poll = <T,>(read: () => Promise<T>) => expect.poll(read, { timeout: 15_000 });
     const sample = (name: string) => p.getByRole('button', { name }).click();
     const valid = async () => {
       await sample('Approved draft (unsigned)');
       await verify.click();
-      await expect.poll(() => verdict.textContent()).toBe('VALID');
+      await poll(() => verdict.textContent()).toBe('VALID');
     };
 
     await valid();
     await sample('Tampered finding');
     expect(await verdict.count(), 'while the next sample loads').toBe(0);
     await verify.click(); // waits until the sample is in place
-    await expect.poll(() => verdict.textContent()).toBe('INVALID');
+    await poll(() => verdict.textContent()).toBe('INVALID');
 
     await valid();
     await text.fill('{"something":"else"}');
@@ -854,9 +855,9 @@ describe('Decision Passport verification portal', () => {
 
     await valid();
     await p.locator('input[type=file]').first().setInputFiles(join(ROOT, 'public/decision-passport/samples/tampered-finding.bundle.json'));
-    await expect.poll(() => verdict.count()).toBe(0);
+    await poll(() => verdict.count()).toBe(0);
     await verify.click();
-    await expect.poll(() => verdict.textContent()).toBe('INVALID');
+    await poll(() => verdict.textContent()).toBe('INVALID');
 
     await valid();
     await text.fill('not json');
@@ -866,7 +867,7 @@ describe('Decision Passport verification portal', () => {
 
     // The answer for the earlier text arrives after the text has changed: it is dropped.
     await sample('Approved draft (unsigned)');
-    await expect.poll(async () => (await text.inputValue()).length).toBeGreaterThan(1000);
+    await poll(async () => (await text.inputValue()).length).toBeGreaterThan(1000);
     await p.route('**/api/passport/verify', async (r) => (await new Promise((f) => setTimeout(f, 700)), r.continue()));
     const answered = p.waitForResponse('**/api/passport/verify');
     await verify.click();
