@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface Check { id: string; status: 'pass' | 'fail' | 'uncheckable'; detail: string; explanation: string }
 interface Result { verdict: string; summary: string; passport_sha256: string | null; checks: Check[]; notes: string[]; error?: string }
@@ -15,33 +15,67 @@ export function VerifyPortal() {
   const [lookup, setLookup] = useState('');
   const [deep, setDeep] = useState<unknown>(undefined);
   const [deepName, setDeepName] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'load' | 'verify' | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(body: Record<string, unknown>) {
-    setBusy(true);
-    setError(null);
+  const revision = useRef(0);
+
+  /** Any change to what is being checked withdraws the verdict; answers that arrive for the earlier content are dropped. */
+  function changed(): number {
     setResult(null);
+    setError(null);
+    setBusy(null);
+    return ++revision.current;
+  }
+
+  function fail(message: string) {
+    changed();
+    setError(message);
+  }
+
+  async function during<T>(what: 'load' | 'verify', work: () => Promise<T>, done: (value: T) => void, failure: string) {
+    const mine = changed();
+    setBusy(what);
     try {
-      const res = await fetch('/api/passport/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await res.json();
-      if (!res.ok) setError(j.error ?? `HTTP ${res.status}`);
-      else setResult(j);
+      const value = await work();
+      if (mine === revision.current) done(value);
     } catch {
-      setError('The verification service could not be reached. You can verify offline with the Go verifier.');
+      if (mine === revision.current) setError(failure);
     } finally {
-      setBusy(false);
+      if (mine === revision.current) setBusy(null);
     }
   }
+
+  const run = (body: Record<string, unknown>) =>
+    during(
+      'verify',
+      async () => {
+        const res = await fetch('/api/passport/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        return { res, json: await res.json() };
+      },
+      ({ res, json }) => (res.ok ? setResult(json) : setError(json.error ?? `HTTP ${res.status}`)),
+      'The verification service could not be reached. You can verify offline with the Go verifier.',
+    );
+
+  const loadSample = (href: string, into: (s: string) => void) =>
+    during(
+      'load',
+      async () => {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      },
+      into,
+      'The sample could not be loaded. Try again.',
+    );
 
   function verifyText() {
     let bundle: unknown;
     try {
       bundle = JSON.parse(text);
     } catch {
-      setError('The pasted text is not JSON. Paste a whole .bundle.json file.');
-      return;
+      return fail('The pasted text is not JSON. Paste a whole .bundle.json file.');
     }
     run({ bundle, ...(deep !== undefined ? { deepAnalysis: deep } : {}) });
   }
@@ -50,13 +84,22 @@ export function VerifyPortal() {
     const v = lookup.trim();
     if (/^[0-9a-fA-F]{64}$/.test(v)) run({ sha256: v.toLowerCase() });
     else if (v.startsWith('DP1-')) run({ id: v });
-    else setError('Give a passport ID (DP1-…) or a 64-hex SHA-256.');
+    else fail('Give a passport ID (DP1-…) or a 64-hex SHA-256.');
   }
 
-  async function readFile(f: File | undefined, into: (s: string) => void) {
+  function readFile(f: File | undefined, into: (s: string) => void) {
     if (!f) return;
-    if (f.size > 4_000_000) return setError('The file is larger than 4 MB.');
-    into(await f.text());
+    if (f.size > 4_000_000) return fail('The file is larger than 4 MB.');
+    during('load', () => f.text(), into, 'The file could not be read.');
+  }
+
+  function attachDeepAnalysis(json: string, name: string) {
+    try {
+      setDeep(JSON.parse(json));
+      setDeepName(name);
+    } catch {
+      fail('The Deep Analysis file is not JSON.');
+    }
   }
 
   return (
@@ -64,7 +107,7 @@ export function VerifyPortal() {
       <div className="dp-form">
         <label>
           Passport bundle (paste JSON)
-          <textarea value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} placeholder='{"bundle":"abrahammoses-decision-passport-bundle", …}' />
+          <textarea value={text} onChange={(e) => (changed(), setText(e.target.value))} spellCheck={false} placeholder='{"bundle":"abrahammoses-decision-passport-bundle", …}' />
         </label>
         <div className="dp-row">
           <label>
@@ -76,58 +119,39 @@ export function VerifyPortal() {
             <input
               type="file"
               accept=".json,application/json"
-              onChange={(e) =>
-                readFile(e.target.files?.[0], (s) => {
-                  try {
-                    setDeep(JSON.parse(s));
-                    setDeepName(e.target.files?.[0]?.name ?? null);
-                  } catch {
-                    setError('The Deep Analysis file is not JSON.');
-                  }
-                })
-              }
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                readFile(f, (json) => attachDeepAnalysis(json, f!.name));
+              }}
             />
           </label>
         </div>
         {deepName ? <p className="dp-muted">Cross-check with {deepName}.</p> : null}
         <div className="dp-row">
-          <button className="dp-btn dp-btn--primary" type="button" disabled={busy || !text.trim()} onClick={verifyText}>
-            {busy ? 'Verifying…' : 'Verify bundle'}
+          <button className="dp-btn dp-btn--primary" type="button" disabled={busy !== null || !text.trim()} onClick={verifyText}>
+            {busy === 'verify' ? 'Verifying…' : 'Verify bundle'}
           </button>
           <span className="dp-muted">Samples:</span>
           {SAMPLES.map((s) => (
-            <button
-              key={s.href}
-              className="dp-btn"
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                const t = await (await fetch(s.href)).text();
-                setText(t);
-                setResult(null);
-              }}
-            >
+            <button key={s.href} className="dp-btn" type="button" disabled={busy !== null} onClick={() => loadSample(s.href, setText)}>
               {s.label}
             </button>
           ))}
           <button
             className="dp-btn"
             type="button"
-            disabled={busy}
-            onClick={async () => {
-              setDeep(await (await fetch('/decision-passport/samples/deep-analysis-sample.bundle.json')).json());
-              setDeepName('the sample Deep Analysis bundle');
-            }}
+            disabled={busy !== null}
+            onClick={() => loadSample('/decision-passport/samples/deep-analysis-sample.bundle.json', (json) => attachDeepAnalysis(json, 'the sample Deep Analysis bundle'))}
           >
             Sample Deep Analysis
           </button>
         </div>
         <label>
           …or look up a passport ID or SHA-256 in the registry
-          <input type="text" value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="DP1-… or 64 hex digits" spellCheck={false} />
+          <input type="text" value={lookup} onChange={(e) => (changed(), setLookup(e.target.value))} placeholder="DP1-… or 64 hex digits" spellCheck={false} />
         </label>
         <div className="dp-row">
-          <button className="dp-btn" type="button" disabled={busy || !lookup.trim()} onClick={verifyLookup}>
+          <button className="dp-btn" type="button" disabled={busy !== null || !lookup.trim()} onClick={verifyLookup}>
             Look up
           </button>
         </div>

@@ -828,6 +828,54 @@ describe('Decision Passport verification portal', () => {
     expect(errors).toEqual([]);
     await context.close();
   });
+
+  it('never leaves a verdict standing over content it was not given for', async () => {
+    const { context, page: p } = await page();
+    // Slow samples and answers, as on a real connection.
+    await p.route('**/decision-passport/samples/*', async (r) => (await new Promise((f) => setTimeout(f, 400)), r.continue()));
+    await p.goto(`${base}/institutional/decision-passport/verify`, { waitUntil: 'networkidle' });
+    const [verdict, text, verify] = [p.locator('.dp-verdict__word'), p.locator('textarea'), p.getByRole('button', { name: 'Verify bundle' })];
+    const sample = (name: string) => p.getByRole('button', { name }).click();
+    const valid = async () => {
+      await sample('Approved draft (unsigned)');
+      await verify.click();
+      await expect.poll(() => verdict.textContent()).toBe('VALID');
+    };
+
+    await valid();
+    await sample('Tampered finding');
+    expect(await verdict.count(), 'while the next sample loads').toBe(0);
+    await verify.click(); // waits until the sample is in place
+    await expect.poll(() => verdict.textContent()).toBe('INVALID');
+
+    await valid();
+    await text.fill('{"something":"else"}');
+    expect(await verdict.count(), 'after editing').toBe(0);
+
+    await valid();
+    await p.locator('input[type=file]').first().setInputFiles(join(ROOT, 'public/decision-passport/samples/tampered-finding.bundle.json'));
+    await expect.poll(() => verdict.count()).toBe(0);
+    await verify.click();
+    await expect.poll(() => verdict.textContent()).toBe('INVALID');
+
+    await valid();
+    await text.fill('not json');
+    await verify.click();
+    expect(await p.locator('.dp-notice[role=alert]').innerText()).toContain('not JSON');
+    expect(await verdict.count(), 'beside an error').toBe(0);
+
+    // The answer for the earlier text arrives after the text has changed: it is dropped.
+    await sample('Approved draft (unsigned)');
+    await expect.poll(async () => (await text.inputValue()).length).toBeGreaterThan(1000);
+    await p.route('**/api/passport/verify', async (r) => (await new Promise((f) => setTimeout(f, 700)), r.continue()));
+    const answered = p.waitForResponse('**/api/passport/verify');
+    await verify.click();
+    await text.fill('{"something":"else"}');
+    await answered;
+    await p.waitForTimeout(200);
+    expect(await verdict.count(), 'late answer').toBe(0);
+    await context.close();
+  });
 });
 
 describe('Trust and security pack', () => {
