@@ -1,18 +1,27 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ensureSeeded } from '@/lib/evidence/bootstrap';
-import { getStore } from '@/lib/evidence/store';
+import type { Metadata } from 'next';
+import { evidenceMetadata, loadAnalysis } from '@/lib/evidence/page-data';
 import { AnalysisReviewNotice, Page, SectionTitle } from '@/components/evidence/primitives';
 import { SourceLedgerTable } from '@/components/evidence/evidence-ledger';
 import { SOURCE_TIERS, SOURCE_TIER_META } from '@/lib/evidence/taxonomy';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const analysis = await loadAnalysis(id);
+  if (!analysis) return {};
+  return evidenceMetadata(
+    `Sources: ${analysis.title}`,
+    `Every source cited in the assessment of ${analysis.title}, with its class, standpoint, reliability and verification state.`,
+    `/evidence/analysis/${id}/sources`,
+  );
+}
+
 export default async function SourcesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await ensureSeeded();
-
-  const analysis = await getStore().getAnalysis(id);
+  const analysis = await loadAnalysis(id);
   if (!analysis) notFound();
 
   const unverified = analysis.sources.filter((s) => s.verified === 'UNVERIFIED');

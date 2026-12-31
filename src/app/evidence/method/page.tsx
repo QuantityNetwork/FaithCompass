@@ -1,4 +1,5 @@
 import { EPISTEMIC_META, EPISTEMIC_STATUSES } from '@/lib/epistemic';
+import { evidenceMetadata } from '@/lib/evidence/page-data';
 import { Page, SectionTitle } from '@/components/evidence/primitives';
 import {
   CERTAINTY_LEVELS,
@@ -9,7 +10,11 @@ import {
   ABSENCE_VERDICT_META,
 } from '@/lib/evidence/taxonomy';
 
-export const metadata = { title: 'Method' };
+export const metadata = evidenceMetadata(
+  'How evidence is assessed',
+  'What the evidence figures mean and do not mean, why dimensions are never combined into one score, and where historical method stops.',
+  '/evidence/method',
+);
 
 export default function MethodPage() {
   return (
@@ -26,9 +31,10 @@ export default function MethodPage() {
         <SectionTitle>What a score is</SectionTitle>
         <div className="prose">
           <p>
-            Every figure is an <strong>evidence confidence</strong>: an assessment of how strongly
-            the available evidence supports one specific claim. It is not a probability that the
-            claim is true, and it is not a measure of anyone&rsquo;s faith.
+            Every figure is an <strong>evidence confidence</strong> for one dimension of one specific
+            claim: how strongly the available evidence supports its wording, or its historical setting.
+            It is not a probability that the claim is true, and it is not a measure of anyone&rsquo;s
+            faith.
           </p>
           <p>
             A reasoning model never returns a score. It returns structured factor assessments — the
@@ -38,10 +44,9 @@ export default function MethodPage() {
             the judgement is not.
           </p>
           <p>
-            Scores above 95 require multiple independent primary sources with negligible
-            counter-evidence. Interpretive and theological readings are capped below the top band,
-            because the text underdetermines them by nature however well attested the manuscripts
-            are. A claim is never scored low merely for being supernatural.
+            Interpretive and theological readings are capped below the top band, because the text
+            underdetermines them by nature however well attested the manuscripts are. A claim is never
+            scored low merely for being supernatural.
           </p>
         </div>
       </section>
@@ -85,7 +90,14 @@ export default function MethodPage() {
             and displayed separately. A passage can be textually secure and historically
             uncorroborated at once; a claim can have high archaeological correspondence and low
             interpretive certainty. Collapsing them into one figure would hide the only thing worth
-            knowing.
+            knowing, so no overall figure is published for a claim.
+          </p>
+          <p>
+            A textual or historical claim also carries one word from the ladder below, such as{' '}
+            <em>established</em> or <em>probable</em>. The word is assigned from an internal calibration
+            over all of the claim&rsquo;s evidence, for and against, together with the state of
+            scholarship. It is not an average of the dimensions, so it can be stronger or weaker than any
+            one of them; the reasons are always listed beside it.
           </p>
           <p>
             Dimensions are also bounded by claim type. Archaeology cannot establish the Trinity.

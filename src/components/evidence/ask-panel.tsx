@@ -27,11 +27,12 @@ const LENSES = [
   { id: 'historical', label: 'Remove theological assumptions' },
 ];
 
-const EXAMPLES = [
-  'Why is this score low?',
+/** Each example opens an assessment. None names a tradition for a verdict. */
+export const ASK_EXAMPLES = [
   'What evidence supports the identification of Michael?',
-  'Give me the strongest argument against this assessment.',
-  'Give Islam a truth score',
+  'What do we know about Pontius Pilate?',
+  'When were the seventy weeks of Daniel 9 written?',
+  'What can history say about the empty tomb?',
 ];
 
 export function AskPanel({ defaultQuery = '' }: { defaultQuery?: string }) {
@@ -98,7 +99,7 @@ export function AskPanel({ defaultQuery = '' }: { defaultQuery?: string }) {
       </form>
 
       <div className="chips" style={{ marginTop: 20 }}>
-        {EXAMPLES.map((ex) => (
+        {ASK_EXAMPLES.map((ex) => (
           <button type="button" key={ex} className="chip" onClick={() => setQuery(ex)}>
             {ex}
           </button>

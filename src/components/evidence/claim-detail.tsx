@@ -33,11 +33,8 @@ export function ClaimHeadline({ claim }: { claim: Claim }) {
       <div
         className={`claim__verdict-band${claim.overallConfidence === null ? ' claim__verdict-band--na' : ''}`}
       >
-        {claim.confidenceLabel}
+        {certaintyLabel(claim.certainty)}
       </div>
-      {claim.overallConfidence !== null ? (
-        <div className="claim__verdict-score">{claim.overallConfidence}</div>
-      ) : null}
     </div>
   );
 }
@@ -53,7 +50,6 @@ export function ClaimRow({ analysis, claim }: { analysis: Analysis; claim: Claim
           <span className="claim__statement">{claim.statement}</span>
           <span className="claim__meta">
             <Tag variant="tag--type">{claimTypeLabel(claim.claimType)}</Tag>
-            {isInterpretiveClaim(claim) ? null : <span className="tiny faint">{certaintyLabel(claim.certainty)}</span>}
             {claim.positionNote ? (
               <span className="tiny muted" style={{ textTransform: 'none', letterSpacing: 0 }}>
                 {claim.positionNote}
@@ -111,11 +107,12 @@ export function ClaimDetail({ analysis, claim }: { analysis: Analysis; claim: Cl
       <div className="panel" style={{ marginTop: 24 }}>
         <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div style={{ minWidth: 190 }}>
+            {/* Words only: the dimensions above are never combined into one figure (see /evidence/method). */}
             <ConfidenceFigure
-              score={claim.overallConfidence}
-              label={claim.confidenceLabel}
-              caption={words ? 'Assessment' : 'Overall evidence confidence'}
-              qualitative={words ? { label: words.label } : undefined}
+              score={null}
+              label=""
+              caption="Assessment"
+              qualitative={{ label: words ? words.label : certaintyLabel(claim.certainty) }}
             />
             <p className="small faint" style={{ marginTop: 14, marginBottom: 0 }}>
               {words
@@ -124,24 +121,10 @@ export function ClaimDetail({ analysis, claim }: { analysis: Analysis; claim: Cl
             </p>
           </div>
           <div style={{ flex: '1 1 320px' }}>
-            {words ? (
-              <>
-                <div className="profile__label">What this means</div>
-                <p className="small muted" style={{ marginTop: 12 }}>
-                  {words.definition}
-                </p>
-              </>
-            ) : (
-              <>
-                <div className="profile__label">Certainty</div>
-                <div className="profile__band" style={{ marginTop: 12 }}>
-                  {certaintyLabel(claim.certainty)}
-                </div>
-                <p className="small muted" style={{ marginTop: 10 }}>
-                  {certaintyDefinition(claim.certainty)}
-                </p>
-              </>
-            )}
+            <div className="profile__label">What this means</div>
+            <p className="small muted" style={{ marginTop: 12 }}>
+              {words ? words.definition : certaintyDefinition(claim.certainty)}
+            </p>
             <div className="profile__label" style={{ marginTop: 22 }}>
               Scholarly position
             </div>
@@ -169,7 +152,7 @@ export function ClaimDetail({ analysis, claim }: { analysis: Analysis; claim: Cl
         </div>
       ) : null}
 
-      <Disclosure title={interpretive ? 'Why this assessment?' : 'Why this score?'} open>
+      <Disclosure title="Why this assessment?" open>
         <div className="balance">
           <div>
             <div className="compare__row-label" style={{ marginTop: 0 }}>

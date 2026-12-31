@@ -8,7 +8,7 @@ import { LiveChecks, type LiveCheck } from '@/components/home/live-record';
 import { DecisionTwinLogo } from '@/components/decision/brand';
 import { PaletteButton } from '@/components/shell/palette-button';
 import { checkRecord } from '@/lib/record/integrity';
-import { getRecord } from '@/lib/record/record';
+import { getRecord, latestRevisions } from '@/lib/record/record';
 import { CLASSIFICATION_META, isEditorVerified } from '@/lib/record/taxonomy';
 import './home.css';
 
@@ -95,12 +95,12 @@ export default function Home() {
     const c = claims.find((x) => x.code === code);
     return c ? { code, rev: record.current(c) } : null;
   };
-  const direct = claim('AM-CLAIM-000187');
+  const direct = claim('AM-CLAIM-000242');
   const reading = claim('AM-CLAIM-000228');
   const drv = derivations.find((d) => d.code === 'AM-DRV-0014');
   const cm = counterModels.find((m) => m.code === 'AM-CM-005');
 
-  const latest = record.history().filter(({ revision }) => revision.status !== 'draft').slice(0, 6);
+  const latest = latestRevisions(record, 6);
 
   const register: Array<{ n: number; label: string; href: string }> = [
     { n: claims.length, label: 'Claims', href: '/claims' },
@@ -136,7 +136,7 @@ export default function Home() {
             </form>
             <p className="h-try">
               <span className="h-try__k">Studies in the record:</span>{' '}
-              {cases.slice(0, 3).map((c, n) => (
+              {cases.map((c, n) => (
                 <span key={c.slug}>
                   {n ? ' · ' : ''}
                   <Link href={`/research?case=${c.slug}`}>{c.title}</Link>

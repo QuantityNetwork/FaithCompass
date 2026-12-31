@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ensureSeeded } from '@/lib/evidence/bootstrap';
+import type { Metadata } from 'next';
+import { clip, evidenceMetadata, loadClaim } from '@/lib/evidence/page-data';
 import { getStore } from '@/lib/evidence/store';
 import { AnalysisReviewNotice, Page, SectionTitle, Tag } from '@/components/evidence/primitives';
 import { ClaimDetail } from '@/components/evidence/claim-detail';
@@ -9,17 +10,22 @@ import { claimTypeLabel, isInterpretiveClaim, ordinal } from '@/lib/evidence/for
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const found = await loadClaim(id);
+  if (!found) return {};
+  const claim = found.analysis.claims[found.claimIndex];
+  return evidenceMetadata(clip(claim.statement, 80), `${found.analysis.title}. ${claim.summary}`, `/evidence/claim/${id}`);
+}
+
 export default async function ClaimPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await ensureSeeded();
-
-  const store = getStore();
-  const found = await store.findClaim(id);
+  const found = await loadClaim(id);
   if (!found) notFound();
 
   const { analysis, claimIndex } = found;
   const claim = analysis.claims[claimIndex];
-  const challenges = await store.listChallenges(id);
+  const challenges = await getStore().listChallenges(id);
 
   return (
     <Page>

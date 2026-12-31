@@ -56,6 +56,13 @@ const TRADITIONS = [
 const SCORE_WORDS =
   /\b(truth\s*score|score|rate|rating|rank|ranking|percentage|percent|out of\s*100|\d{1,3}\s*\/\s*100|how true|how likely.*true)\b/i;
 
+/** "Which religion is true?", "Is Islam the right religion?": a ranking request without a scoring word. */
+const RANKING_QUESTION =
+  /\b(which|what)\b[^?]*\b(religion|faith|scripture|holy book)\b[^?]*\b(true|truest|right|correct|best|false|wrong)\b|\b(which|what)\b[^?]*\b(true|truest|one true|right|correct|best|false|wrong)\s+(religion|faith|scripture|holy book)\b|\bis\b[^?]*\bthe\s+(one\s+)?(true|right|only true)\s+(religion|faith)\b/i;
+
+/** "Is Christianity true?": the same request, with the tradition named. */
+const TRADITION_VERDICT = /^\s*(is|are|was)\b.*\b(true|false|right|wrong|fake)\s*\??\s*$/i;
+
 const PROVE_WORDS = /\b(prove|proof that|demonstrate that|show that|confirm that|establish that)\b/i;
 const DEBUNK_WORDS = /\b(debunk|disprove|expose|refute|show .* is (fake|false|a fraud|made up)|prove .* (is )?(false|fake))\b/i;
 const PERFECT_WORDS = /\b(100\s*\/\s*100|100%|perfect score|full marks|give .* 100)\b/i;
@@ -104,6 +111,13 @@ const REDIRECTS: Record<string, string[]> = {
     'How strongly supported is the identification of Michael as an angelic prince in Daniel 12:1?',
   ],
 };
+
+/** For a question that names no tradition: each of these opens an assessment. */
+const NEUTRAL_QUESTIONS = [
+  'What do we know about Pontius Pilate?',
+  'When were the seventy weeks of Daniel 9 written?',
+  'What can history say about the empty tomb?',
+];
 
 function redirectsFor(tradition: string): string[] {
   return (
@@ -156,6 +170,17 @@ export function checkRequest(query: string): GuardrailResult {
           tradition,
         )}:`,
         suggestedClaims: redirectsFor(tradition),
+      },
+    };
+  }
+
+  if (RANKING_QUESTION.test(text) || (tradition && TRADITION_VERDICT.test(text))) {
+    return {
+      allowed: false,
+      finding: {
+        kind: 'TRADITION_SCORE',
+        message: `${TRADITION_MESSAGE} You could ask, for example:`,
+        suggestedClaims: tradition ? redirectsFor(tradition) : NEUTRAL_QUESTIONS,
       },
     };
   }

@@ -40,7 +40,7 @@ const VISION = {
   claims: [187, 242, 188, 185, 192, 210, 211, 220, 244, 245, 224, 234, 228, 218, 219, 247, 221, 248, 227, 225, 246].map(C),
   covenants: ['AM-COV-0002', 'AM-COV-0003', 'AM-COV-0012', 'AM-COV-0015', 'AM-COV-0005', 'AM-COV-0006', 'AM-COV-0008'],
   summary: [
-    { title: 'The Abrahamic covenant in the texts', items: [C(187), C(242)] },
+    { title: 'The Abrahamic covenant in Genesis', items: [C(242), C(187)] },
     { title: 'The Sinai covenant in the texts', items: [C(188), C(210), C(211)] },
     { title: 'How the covenant map relates them', items: ['AM-COV-0002', 'AM-COV-0003', 'AM-COV-0012'] },
     { title: 'Where the Jewish and Christian positions divide', items: [C(219), C(221), C(247), C(248)] },
@@ -74,16 +74,31 @@ export function resolveQuestion(record: AbrahamMosesRecord, raw: string): Resolu
 }
 
 /**
- * The minimal form of a free-text question kept in a URL: scripture references and
- * significant search terms, lower-cased, at most twelve. A question that trips a
- * guardrail is kept whole, because the guardrail reads its wording.
+ * The significant words of a question as the visitor typed them ("Jesus", not the search stem
+ * "jesu"): scripture references first, then every word that carries a search term not already
+ * covered. At most twelve.
+ */
+export function significantWords(q: string): string[] {
+  const text = q.trim().slice(0, 500);
+  const out: string[] = [];
+  const covered = new Set<string>();
+  const add = (word: string) => {
+    const t = tokens(word);
+    if (t.length === 0 || t.every((x) => covered.has(x))) return;
+    t.forEach((x) => covered.add(x));
+    out.push(word);
+  };
+  referencesIn(text).forEach((r) => add(r.display));
+  (text.replace(/\b\d+(:\d+)?\b/g, ' ').match(/[\p{L}\p{M}ʿʾ’'-]+/gu) ?? []).forEach((w) => add(w.replace(/^['’-]+|['’-]+$/g, '')));
+  return out.slice(0, 12);
+}
+
+/**
+ * The minimal form of a free-text question kept in a URL: its significant words. A question that
+ * trips a guardrail is kept whole, because the guardrail reads its wording.
  */
 export function searchKeywords(q: string): string {
-  const text = q.trim().slice(0, 500);
-  const refs = referencesIn(text).map((r) => r.display);
-  const words = tokens(text.replace(/\b\d+(:\d+)?\b/g, ' '));
-  const out = [...new Set([...refs, ...words])].slice(0, 12).join(' ');
-  return out || text.slice(0, 80);
+  return significantWords(q).join(' ') || q.trim().slice(0, 80);
 }
 
 /* ------------------------------------------------------------------ dossier */
@@ -122,7 +137,7 @@ export interface Dossier {
   caseStatus: ResearchCase['status'] | null;
   relatedCases: string[];
   terms: string[];
-  guardrail: { message: string; suggestedClaims: string[] } | null;
+  guardrail: { message: string; suggestedClaims: string[]; ranking: boolean } | null;
   near: string[];
 }
 
@@ -269,8 +284,11 @@ export function buildDossier(record: AbrahamMosesRecord, req: DossierRequest): D
 
   const result = search(record, q, { limit: 24 });
   const terms = [...new Set(tokens(q))];
-  const guardrail = result.guardrail ? { message: result.guardrail.message, suggestedClaims: result.guardrail.suggestedClaims } : null;
-  const claims = result.claims.map((h) => h.claim.code);
+  // Asked which religion is true, the page explains and stops: a list of keyword matches underneath would favour
+  // whichever tradition happens to use those words.
+  const ranking = result.guardrail?.kind === 'TRADITION_SCORE';
+  const guardrail = result.guardrail ? { message: result.guardrail.message, suggestedClaims: result.guardrail.suggestedClaims, ranking } : null;
+  const claims = ranking ? [] : result.claims.map((h) => h.claim.code);
   if (claims.length === 0) {
     return {
       ...base,
@@ -298,7 +316,7 @@ export function buildDossier(record: AbrahamMosesRecord, req: DossierRequest): D
     id: 'q',
     question: q,
     title: 'Matches in the record',
-    scope: `Retrieval over the published record for: ${terms.join(', ') || q}. Only records that match are shown, ranked by how well they match. Nothing is generated: every item is a published record.`,
+    scope: `Retrieval over the published record for: ${significantWords(q).join(', ') || q}. Only records that match are shown, ranked by how well they match. Nothing is generated: every item is a published record.`,
     coverage: 'partial',
     claims,
     positions: claims.map((c) => positionFor(record, c)).filter((p): p is Position => p !== null),

@@ -1,17 +1,26 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ensureSeeded } from '@/lib/evidence/bootstrap';
-import { getStore } from '@/lib/evidence/store';
+import type { Metadata } from 'next';
+import { clip, evidenceMetadata, loadClaim } from '@/lib/evidence/page-data';
 import { AnalysisReviewNotice, Page } from '@/components/evidence/primitives';
 import { Logo } from '@/components/brand/logo';
-import { analysisReviewState, certaintyLabel, interpretiveAssessment, isInterpretiveClaim } from '@/lib/evidence/format';
+import { analysisReviewState, certaintyDefinition, certaintyLabel, interpretiveAssessment, isInterpretiveClaim } from '@/lib/evidence/format';
 
 export const dynamic = 'force-dynamic';
+
+/** The card restates the claim page, so search engines are pointed there. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const found = await loadClaim(id);
+  if (!found) return {};
+  const claim = found.analysis.claims[found.claimIndex];
+  return evidenceMetadata(`Evidence card: ${clip(claim.statement, 66)}`, claim.summary, `/evidence/claim/${id}`);
+}
 
 /**
  * Shareable Evidence Card.
  *
- * Deliberately austere. The card carries the claim, one figure, the reason and
+ * Deliberately austere. The card carries the claim, its assessment in words, the reason and
  * the count of alternatives considered — enough to be worth sharing, not enough
  * to be mistaken for the assessment itself. It always links back to the
  * evidence, because a confidence figure travelling without its ledger is the
@@ -19,9 +28,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function CardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await ensureSeeded();
-
-  const found = await getStore().findClaim(id);
+  const found = await loadClaim(id);
   if (!found) notFound();
 
   const { analysis, claimIndex } = found;
@@ -47,9 +54,9 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
         </p>
 
         <p className="profile__label">Claim</p>
-        <p style={{ fontSize: 21, lineHeight: 1.45, color: 'var(--ink-strong)', marginTop: 8 }}>
+        <h1 style={{ font: 'inherit', fontSize: 21, lineHeight: 1.45, color: 'var(--ink-strong)', margin: '8px 0 0' }}>
           “{claim.statement}”
-        </p>
+        </h1>
 
         <div className="share-card__rule" />
 
@@ -76,15 +83,12 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
           </>
         ) : (
           <>
-            <p className="profile__label">Evidence confidence</p>
+            <p className="profile__label">Assessment</p>
             <p className="profile__band" style={{ marginTop: 12 }}>
-              {claim.confidenceLabel} · {claim.overallConfidence}
+              {certaintyLabel(claim.certainty)}
             </p>
-            <div className="meter" style={{ maxWidth: 240 }}>
-              <div className="meter__fill" style={{ width: `${claim.overallConfidence}%` }} />
-            </div>
             <p className="small faint" style={{ marginTop: 10 }}>
-              {certaintyLabel(claim.certainty)}. An assessment of evidential support, not a
+              {certaintyDefinition(claim.certainty)} An assessment of evidential support, not a
               probability that the claim is true.
             </p>
           </>

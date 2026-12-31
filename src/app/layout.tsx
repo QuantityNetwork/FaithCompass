@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   twitter: { card: 'summary_large_image', title: `${SITE_NAME} — ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
-  alternates: { canonical: '/' },
+  // No canonical here: it would be inherited, and every page without its own would claim to be the homepage.
 };
 
 export const viewport: Viewport = {

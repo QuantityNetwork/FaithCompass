@@ -121,7 +121,7 @@ export default async function ResearchPage({ searchParams }: Props) {
           Research workspace · {d.mode === 'case' ? 'Case dossier' : d.mode === 'vision' ? 'Assembled dossier' : 'Search of the record'}
         </p>
         <h1 id="rw-title" className="rw-title" tabIndex={-1}>
-          {d.question}
+          {d.mode === 'search' && !d.guardrail ? `Records matching “${d.question}”` : d.question}
         </h1>
         <p className="rw-scope">{d.scope}</p>
         <div className="rw-status">
@@ -638,16 +638,20 @@ function TableView({ record, visible, out, inspectHref }: { record: AbrahamMoses
 }
 
 function NoAnswer({ record, d }: { record: AbrahamMosesRecord; d: Dossier }) {
+  const ranking = d.guardrail?.ranking ?? false;
   return (
     <main id="main" className="am-wrap rw">
       <header className="rw-head">
-        <p className="eyebrow">Research workspace · No coverage</p>
+        <p className="eyebrow">Research workspace · {ranking ? 'Outside the method' : 'No coverage'}</p>
         <h1 id="rw-title" className="rw-title" tabIndex={-1}>
-          The record does not yet answer this question.
+          {ranking ? 'AbrahamMoses does not rank religions.' : 'The record does not yet answer this question.'}
         </h1>
         <p className="rw-scope">
-          You asked about: <span className="rw-asked">{d.question}</span>. No published claim, case or dossier matches it, so
-          there is nothing to show — and nothing is generated to fill the gap.
+          You asked about: <span className="rw-asked">{d.question}</span>
+          {/[?!.]$/.test(d.question) ? ' ' : '. '}
+          {ranking
+            ? 'It is not a question this method can answer, so no records are listed for it.'
+            : 'No published claim, case or dossier matches it, so there is nothing to show — and nothing is generated to fill the gap.'}
         </p>
       </header>
       {d.guardrail ? (
@@ -663,16 +667,18 @@ function NoAnswer({ record, d }: { record: AbrahamMosesRecord; d: Dossier }) {
         </div>
       ) : null}
       <AskForm defaultValue={d.question} compact />
-      <div className="rw-split rw-split--empty" aria-label="The four columns, empty">
-        {(['direct', 'interpretation', 'inference', 'unresolved'] as const).map((k) => (
-          <section key={k} className="rw-col" aria-labelledby={`rw-none-${k}`}>
-            <h2 id={`rw-none-${k}`} className="rw-col__title">
-              {COLUMN_META[k].title} <span className="rw-col__n">0</span>
-            </h2>
-            <p className="rw-empty">{k === 'unresolved' ? 'The whole question is open in the record.' : 'Nothing in the record.'}</p>
-          </section>
-        ))}
-      </div>
+      {ranking ? null : (
+        <div className="rw-split rw-split--empty" aria-label="The four columns, empty">
+          {(['direct', 'interpretation', 'inference', 'unresolved'] as const).map((k) => (
+            <section key={k} className="rw-col" aria-labelledby={`rw-none-${k}`}>
+              <h2 id={`rw-none-${k}`} className="rw-col__title">
+                {COLUMN_META[k].title} <span className="rw-col__n">0</span>
+              </h2>
+              <p className="rw-empty">{k === 'unresolved' ? 'The whole question is open in the record.' : 'Nothing in the record.'}</p>
+            </section>
+          ))}
+        </div>
+      )}
       <section className="rw-block" aria-labelledby="rw-covered-title">
         <h2 id="rw-covered-title" className="section-title">
           What the record does cover

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ensureSeeded } from '@/lib/evidence/bootstrap';
-import { getStore } from '@/lib/evidence/store';
+import type { Metadata } from 'next';
+import { evidenceMetadata, loadAnalysisBySlug } from '@/lib/evidence/page-data';
 import { AnalysisReviewNotice, Page, SectionTitle } from '@/components/evidence/primitives';
 import { EvidenceProfileGrid } from '@/components/evidence/evidence-profile';
 import { ClaimRow } from '@/components/evidence/claim-detail';
@@ -10,6 +10,13 @@ import type { PrimaryProfile } from '@/lib/evidence/schema';
 import { PRIMARY_DIMENSIONS, PRIMARY_DIMENSION_META, confidenceLabelFor } from '@/lib/evidence/taxonomy';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ path: string[] }> }): Promise<Metadata> {
+  const slug = (await params).path.join('/');
+  const analysis = await loadAnalysisBySlug(slug);
+  if (!analysis) return {};
+  return evidenceMetadata(`${analysis.title}: evidence assessment`, analysis.summary, `/evidence/${analysis.resourceId}`);
+}
 
 /**
  * Passage view — /evidence/daniel/12/1.
@@ -23,10 +30,7 @@ export default async function PassageView({
   params: Promise<{ path: string[] }>;
 }) {
   const { path } = await params;
-  await ensureSeeded();
-
-  const slug = path.join('/');
-  const analysis = await getStore().getAnalysisBySlug(slug);
+  const analysis = await loadAnalysisBySlug(path.join('/'));
   if (!analysis) notFound();
 
   const profile = passageProfile(analysis.claims.flatMap((c) => c.primaryProfile));

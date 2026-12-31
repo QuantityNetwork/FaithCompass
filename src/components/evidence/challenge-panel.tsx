@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import type { AssessmentChallenge } from '@/lib/evidence/schema';
-import { epistemicFromScore } from '@/lib/evidence/format';
+import { certaintyLabel, epistemicFromScore } from '@/lib/evidence/format';
+import { certaintyFor } from '@/lib/evidence/taxonomy';
 import { EPISTEMIC_META } from '@/lib/epistemic';
 
 /**
@@ -86,6 +87,9 @@ export function ChallengePanel({
   );
 }
 
+/** A challenge is recorded with internal calibration figures; the site states the outcome in words. */
+const certaintyWord = (score: number | null) => (score === null ? 'Not assessed' : certaintyLabel(certaintyFor(score)));
+
 function ChallengeRecord({ challenge, wordsOnly = false }: { challenge: AssessmentChallenge; wordsOnly?: boolean }) {
   const words = (score: number | null) => {
     const s = epistemicFromScore(score);
@@ -112,20 +116,14 @@ function ChallengeRecord({ challenge, wordsOnly = false }: { challenge: Assessme
 
       <div style={{ display: 'flex', gap: 44, flexWrap: 'wrap', marginBottom: 20 }}>
         <div>
-          <div className="profile__label">Previous confidence</div>
-          <div className="profile__score" style={{ color: 'var(--ink-muted)' }}>
-            {challenge.previousScore ?? '—'}
-          </div>
-          <div className="tiny faint" style={{ marginTop: 4 }}>
-            {challenge.previousLabel}
+          <div className="profile__label">Previous assessment</div>
+          <div className="profile__band" style={{ color: 'var(--ink-muted)' }}>
+            {certaintyWord(challenge.previousScore)}
           </div>
         </div>
         <div>
-          <div className="profile__label">Revised confidence</div>
-          <div className="profile__score">{challenge.revisedScore ?? '—'}</div>
-          <div className="tiny" style={{ marginTop: 4, color: 'var(--gold-bright)' }}>
-            {challenge.revisedLabel}
-          </div>
+          <div className="profile__label">Revised assessment</div>
+          <div className="profile__band">{certaintyWord(challenge.revisedScore)}</div>
         </div>
       </div>
 

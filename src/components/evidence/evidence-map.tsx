@@ -1,5 +1,5 @@
 import type { Claim, EvidenceItem, Source } from '@/lib/evidence/schema';
-import { dimensionLabel, isInterpretiveClaim, relationshipLabel } from '@/lib/evidence/format';
+import { dimensionLabel, relationshipLabel } from '@/lib/evidence/format';
 import { RELATIONSHIP_VALENCE } from '@/lib/evidence/taxonomy';
 
 /**
@@ -92,7 +92,7 @@ export function EvidenceMap({
         <circle cx={cx} cy={cy} r={58} fill="var(--ground-raised)" stroke="var(--gold-dim)" />
         <text
           x={cx}
-          y={cy - 6}
+          y={cy + 4}
           textAnchor="middle"
           fill="var(--gold)"
           fontSize="10"
@@ -100,17 +100,6 @@ export function EvidenceMap({
           fontFamily="var(--sans)"
         >
           CLAIM
-        </text>
-        <text
-          x={cx}
-          y={cy + 14}
-          textAnchor="middle"
-          fill="var(--ink-strong)"
-          fontSize="14"
-          fontFamily="var(--sans)"
-        >
-          {/* Interpretive and theological claims are never given a figure. */}
-          {claim.overallConfidence === null || isInterpretiveClaim(claim) ? '—' : claim.overallConfidence}
         </text>
 
         {nodes.map((n) => {

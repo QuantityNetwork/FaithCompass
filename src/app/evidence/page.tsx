@@ -1,11 +1,18 @@
 import Link from 'next/link';
 import { ensureSeeded } from '@/lib/evidence/bootstrap';
 import { getStore } from '@/lib/evidence/store';
+import { evidenceMetadata } from '@/lib/evidence/page-data';
 import { Page, SectionTitle, Tag } from '@/components/evidence/primitives';
 import { AskPanel } from '@/components/evidence/ask-panel';
 import { claimTypeLabel } from '@/lib/evidence/format';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = evidenceMetadata(
+  'Evidence assessments',
+  'Specific textual and historical claims assessed one at a time against manuscripts, inscriptions and ancient sources, with the working shown and the limits stated.',
+  '/evidence',
+);
 
 export default async function EvidenceHome() {
   await ensureSeeded();

@@ -37,6 +37,7 @@ import {
   type Source,
 } from './schema';
 import {
+  CERTAINTY_META,
   ADMISSIBLE_DIMENSIONS,
   PRIMARY_DIMENSIONS,
   PRIMARY_DIMENSION_META,
@@ -466,7 +467,7 @@ function synthesiseSummary(claims: Claim[]): string {
       (b.overallConfidence ?? 100) < (a.overallConfidence ?? 100) ? b : a,
     );
     parts.push(
-      `Evidence confidence ranges from ${weakest.confidenceLabel.toLowerCase()} to ${strongest.confidenceLabel.toLowerCase()}, which is why the claims are reported separately rather than aggregated.`,
+      `Assessments range from ${CERTAINTY_META[weakest.certainty].label.toLowerCase()} to ${CERTAINTY_META[strongest.certainty].label.toLowerCase()}, which is why the claims are reported separately rather than aggregated.`,
     );
   }
   if (unscorable > 0) {
