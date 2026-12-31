@@ -249,6 +249,29 @@ export class AbrahamMosesRecord {
   }
 }
 
+/**
+ * The most recent public revisions, newest first. Many revisions share one publication time; within
+ * such a group the research cases take turns, so a short list never shows one tradition's study only.
+ */
+export function latestRevisions(record: AbrahamMosesRecord, limit: number): Array<{ code: string; revision: ClaimRevision }> {
+  const order = record.data.cases.map((c) => c.slug);
+  const study = (code: string) => record.claim(code)!.cases[0];
+  const groups = new Map<string, Array<{ code: string; revision: ClaimRevision }>>();
+  for (const entry of record.history()) {
+    if (entry.revision.status === 'draft') continue;
+    groups.set(entry.revision.publishedAt, [...(groups.get(entry.revision.publishedAt) ?? []), entry]);
+  }
+  const out: Array<{ code: string; revision: ClaimRevision }> = [];
+  for (const group of groups.values()) {
+    const queues = order.map((slug) => group.filter((e) => study(e.code) === slug));
+    while (out.length < limit && queues.some((q) => q.length)) {
+      for (const q of queues) if (q.length && out.length < limit) out.push(q.shift()!);
+    }
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 let instance: AbrahamMosesRecord | null = null;
 
 export function getRecord(): AbrahamMosesRecord {

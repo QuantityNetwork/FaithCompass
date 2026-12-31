@@ -244,13 +244,15 @@ describe('legacy /api/public — backward compatibility with the published servi
     });
   }
 
-  it('returns the published claims unchanged in content', async () => {
+  it('returns the published claims unchanged in content, apart from recorded corrections', async () => {
+    // Each entry is a later public revision with a change note; everything else must match the published ledger.
+    const corrected: Record<string, string> = { 'AM-CLAIM-000187': 'Exegetical lemma' };
     const { body } = await legacy('claims?limit=200');
     for (const live of fixture('claims.json').data as Array<Record<string, unknown>>) {
       const ours = body.data.find((c: { code: string }) => c.code === live.code);
       expect(ours.statement).toBe(live.statement);
       expect(ours.sources).toEqual(live.sources);
-      expect(ours.claim_type).toBe(live.claim_type);
+      expect(ours.claim_type).toBe(corrected[live.code as string] ?? live.claim_type);
     }
   });
 

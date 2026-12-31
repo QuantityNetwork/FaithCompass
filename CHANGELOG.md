@@ -3,6 +3,17 @@
 Changes to the public API (REST v1, MCP) and to how the record describes itself. The
 reader-facing record history is at [/changelog](https://abrahammoses.com/changelog).
 
+## Record correction (2026-12-31): AM-CLAIM-000187
+
+Revision 3 corrects the classification of AM-CLAIM-000187 ("Genesis presents an unconditional promise to
+Abraham…") from `textual_proposition` to `exegetical_lemma`. Genesis states the promise; that it is
+unconditional is a reading of Genesis 15 which 17:1, 17:9–14 and 26:5 qualify, as the claim's own evidence
+notes already said. The label had been carried over from the earlier Claim Ledger. Statement, witnesses and
+evidence are unchanged, revisions 1 and 2 stay readable, and no derivation or conclusion changes.
+
+Clients see it as `classification` and `classification_label` in REST v1 and MCP, and as `claim_type:
+"Exegetical lemma"` (a value already in use) in the legacy `/api/public/claims`.
+
 ## API 1.1 (2026-10-20): trust labels and epistemic wording
 
 All API changes in this release are additive. Clients written against 1.0 keep working

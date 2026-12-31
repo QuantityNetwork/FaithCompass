@@ -74,9 +74,23 @@ function liveClaim(
   role: ClaimRole,
   cases: string[],
   rev2: Partial<RevisionInput> & Pick<RevisionInput, 'confidence'>,
+  /** Later revisions, each stating only what it changes from revision 2. */
+  ...later: Array<Partial<RevisionInput> & Pick<RevisionInput, 'publishedAt' | 'changeNote' | 'machine'>>
 ): Claim {
   const r1 = liveRevision(code);
   const l = live(code);
+  const second: RevisionInput = {
+    statement: l.statement,
+    classification: r1.classification,
+    headline: r1.headlineConfidence,
+    disputed: l.disputed,
+    divergence: l.interpretive_divergence,
+    witnesses: l.sources,
+    provenance: r1.provenanceNotes,
+    attribution: r1.attribution,
+    changeNote: REV2_NOTE,
+    ...rev2,
+  };
   return claim({
     code,
     role,
@@ -84,18 +98,8 @@ function liveClaim(
     cases,
     revisions: [
       r1,
-      revision(2, {
-        statement: l.statement,
-        classification: r1.classification,
-        headline: r1.headlineConfidence,
-        disputed: l.disputed,
-        divergence: l.interpretive_divergence,
-        witnesses: l.sources,
-        provenance: r1.provenanceNotes,
-        attribution: r1.attribution,
-        changeNote: REV2_NOTE,
-        ...rev2,
-      }),
+      revision(2, second),
+      ...later.map((change, i) => revision(3 + i, { ...second, ...change })),
     ],
   });
 }
@@ -181,6 +185,17 @@ export const PRIESTHOOD_CLAIMS: Claim[] = [
         'Descendants, land and blessing are stated outright. “Unconditional” is inferred from Genesis 15, while 17:1, 17:9–14 and 26:5 attach obligations or ground the promise in obedience.',
       ],
     }),
+  }, {
+    publishedAt: '2026-12-31T00:00:00Z',
+    classification: 'exegetical_lemma',
+    changeNote:
+      'Classification corrected from “Explicit textual proposition” to “Exegetical lemma”. Genesis states the promise of descendants, land and blessing; that the promise is unconditional is a reading of Genesis 15, which 17:1, 17:9–14 and 26:5 qualify. Statement, witnesses and evidence unchanged.',
+    machine: {
+      level: 'assisted',
+      description:
+        'Correction drafted with AI assistance (Claude, Anthropic) in December 2026 at the record owner’s request, from the evidence notes already recorded on this claim. It awaits verification by an AbrahamMoses editor.',
+      verification: 'pending',
+    },
   }),
   liveClaim('AM-CLAIM-000188', 'thesis', [CASE, 'torah-permanence'], {
     evidence: [
