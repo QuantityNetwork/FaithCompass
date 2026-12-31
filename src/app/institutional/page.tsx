@@ -1,226 +1,183 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ReviewChip } from '@/components/ds/status';
-import { CORPUS_ENTRIES } from '@/lib/evidence/corpus/documents';
-import { SEEDED_SUBJECTS } from '@/lib/evidence/seed';
-import { canPersist } from '@/lib/evidence/store';
-import { getRecord } from '@/lib/record/record';
-import { REVISION_STATUSES } from '@/lib/record/taxonomy';
-import { OPERATOR, legalContact } from '@/lib/site/config';
+import { AssumptionMeter } from '@/components/decision-twin/assumption-meter';
+import { FRONT_ASSUMPTIONS, FRONT_CASE, LEVERAGE_LIMIT, STRESS_DECLINE, frontFindings, frontScenarios } from '@/lib/decision/front';
+import { PILOT_ENQUIRY_SUBJECT, PLANS, SELLER, TWIN_DESCRIPTION, contactHref, sellerContact } from '@/lib/decision/product';
+import { TWIN_TITLE, legalContact, recordHome, twinHomePath } from '@/lib/site/config';
+import './twin.css';
 
 export const metadata: Metadata = {
-  title: 'Institutional',
-  description:
-    'For libraries, faculties and publishers: who is responsible for AbrahamMoses, how the record is governed, what review has taken place and what is still outstanding.',
-  alternates: { canonical: '/institutional' },
+  title: { absolute: TWIN_TITLE },
+  description: TWIN_DESCRIPTION,
+  alternates: { canonical: twinHomePath() },
 };
 
-const DOCS: Array<{ title: string; text: string; links: Array<{ href: string; label: string }> }> = [
+const STEPS = [
   {
-    title: 'Who is responsible',
-    text: 'What AbrahamMoses is and is not, its relationship to Sagolik, and where editorial responsibility rests.',
-    links: [
-      { href: '/about#status', label: 'Organisational status' },
-      { href: '/about#editorial', label: 'Editorial responsibility' },
-      { href: '/about#relationships', label: 'Sagolik, Doctrine Lab and other clients' },
-    ],
+    name: 'Evidence workspace',
+    href: '/institutional/workspace',
+    text: 'Import the documents. Each one is fingerprinted on arrival and split into numbered passages, so a citation always points to exact words.',
   },
   {
-    title: 'How the record is governed',
-    text: 'Publication states, immutable revisions, editorial standards and the known limitations of the record.',
-    links: [
-      { href: '/methodology#publication', label: 'Publication states and revisions' },
-      { href: '/methodology#editorial', label: 'Editorial standards' },
-      { href: '/methodology#limitations', label: 'Limitations' },
-      { href: '/about#governance', label: 'Governance and accountability' },
-    ],
+    name: 'Deep Analysis',
+    href: '/institutional/workspace/deep-analysis',
+    text: 'See what the documents say, where they contradict each other and what is missing, with the passage behind every finding.',
   },
   {
-    title: 'What changed, and whether it works',
-    text: 'Every public revision and status correction, and live self-tests of the site, API and MCP server.',
-    links: [
-      { href: '/changelog', label: 'Changelog' },
-      { href: '/changelog#status-corrections', label: 'Status corrections' },
-      { href: '/status', label: 'Service status' },
-    ],
+    name: 'Decision Room',
+    href: '/institutional/decision-room',
+    text: 'One person proposes a decision and cites the evidence. A second person, never the proposer, approves or rejects it.',
   },
   {
-    title: 'Integration and terms',
-    text: 'Programmatic access to the same records and review states, and the terms and privacy notice that apply.',
-    links: [
-      { href: '/developers', label: 'REST API and MCP server' },
-      { href: '/institutional/workspace', label: 'Private evidence workspace (members)' },
-      { href: '/terms', label: 'Terms of use' },
-      { href: '/privacy', label: 'Privacy' },
-    ],
+    name: 'Decision Passport',
+    href: '/institutional/decision-passport',
+    text: 'The reviewed result becomes a signed record. Anyone you give it to can check, offline, that nothing in it has changed.',
   },
 ];
 
-export default function InstitutionalPage() {
-  const record = getRecord();
-  const revisions = record.data.claims.flatMap((c) => c.revisions).filter((r) => r.status !== 'draft');
-  const byStatus = REVISION_STATUSES.filter((s) => s !== 'draft').map((s) => ({ status: s, n: revisions.filter((r) => r.status === s).length }));
-  const contact = legalContact();
-  // Distinct named reviewers recorded on any revision (editorial or external).
-  const reviewers = new Set(
-    record.data.claims.flatMap((c) => c.revisions.flatMap((r) => r.editorial.reviewers.map((x) => x.name))),
-  );
-  const externallyVerifiedSources = CORPUS_ENTRIES.filter((e) => e.verified === 'VERIFIED').length;
-  const glance: Array<{ n: number; label: string }> = [
-    { n: record.data.claims.length, label: 'claims' },
-    { n: record.data.works.length, label: 'works in the corpus' },
-    { n: CORPUS_ENTRIES.length, label: 'sources in the evidence registry' },
-    {
-      n: externallyVerifiedSources,
-      label: 'sources verified against an external catalogue',
-    },
-    {
-      n: SEEDED_SUBJECTS.length,
-      label: 'evidence assessments, all awaiting editorial review',
-    },
-    { n: reviewers.size, label: 'named reviewers on record' },
-  ];
-
+export default function DecisionTwinHome() {
+  const findings = frontFindings();
+  const pilot = PLANS.find((p) => p.id === 'pilot')!;
+  const ask = contactHref(sellerContact(legalContact().general), PILOT_ENQUIRY_SUBJECT);
   return (
-    <main id="main" className="am-page">
-      <div className="am-wrap">
-        <header className="am-page__head">
-          <p className="am-eyebrow">Institutional</p>
-          <h1 className="am-h1">Governance, review and accountability</h1>
-          <p className="am-lede">
-            For libraries, faculties and publishers deciding whether to rely on the record. {OPERATOR.statement} AbrahamMoses
-            is not an accredited institution and not a religious authority; this page gathers what it does publish about
-            responsibility, review and change.
+    <main id="main" className="dtw">
+      <section className="dtw-hero" aria-labelledby="dtw-title">
+        <div className="am-wrap dtw-hero__in">
+          <div>
+            <h1 id="dtw-title">Know what a decision rests on before you approve it.</h1>
+            <p className="dtw-lead">
+              The Decision Twin keeps one record per decision: the evidence it cites, the assumptions behind it, who
+              reviewed it, and what would have to be wrong for it to fail.
+            </p>
+            <p className="dtw-actions">
+              <Link className="dtw-btn dtw-btn--solid" href="/institutional/decision-room/sample">
+                Open the sample room
+              </Link>
+              <Link className="dtw-btn" href="#pilot">
+                See the pilot
+              </Link>
+            </p>
+          </div>
+          <section className="dtw-case" aria-labelledby="dtw-case-title">
+            <p className="dtw-case__k">Fictional sample: a {FRONT_CASE.facility} loan</p>
+            <h2 id="dtw-case-title">Any one of these can be wrong. No two can.</h2>
+            <AssumptionMeter assumptions={FRONT_ASSUMPTIONS} scenarios={frontScenarios()} limit={LEVERAGE_LIMIT} stressDecline={STRESS_DECLINE} />
+          </section>
+        </div>
+      </section>
+
+      <section className="dtw-sec am-wrap" aria-labelledby="dtw-found">
+        <header>
+          <h2 id="dtw-found">Ten documents, five things the committee should know</h2>
+          <p>
+            From the same sample case. The Decision Twin separates a real conflict from two figures that only look like one,
+            and says what a person has to do next.
           </p>
         </header>
-
-        <section className="am-section" aria-labelledby="glance-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">The record at a glance</p>
-            <h2 className="am-h2" id="glance-title">
-              What exists today
-            </h2>
-          </div>
-          <ul className="am-inst-states">
-            {glance.map(({ n, label }) => (
-              <li key={label}>
-                <span className="am-inst-states__n">{n}</span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="am-tiny">
-            Challenges to an evidence assessment are taken as proposals for editorial review and never change a
-            published assessment by themselves.{' '}
-            {canPersist()
-              ? 'New analyses and challenges are stored privately until an editor reviews them.'
-              : 'This deployment has no database, so new analyses and challenges are not accepted yet.'}
-          </p>
-        </section>
-
-        <section className="am-section" id="decision-room" aria-labelledby="dr-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">Sagolik Institutional</p>
-            <h2 className="am-h2" id="dr-title">
-              AbrahamMoses and Sagolik Institutional
-            </h2>
-          </div>
-          <div className="am-grid2">
-            <div>
-              <h3 className="am-h3">AbrahamMoses</h3>
-              <p>
-                A scholarly research record: claims about the Abrahamic traditions, each tied to its sources, the assumptions it
-                rests on and what depends on it. Everything on this site outside the Decision Room is AbrahamMoses.
-              </p>
-            </div>
-            <div>
-              <h3 className="am-h3">Sagolik Institutional: AbrahamMoses Decision Twin</h3>
-              <p>
-                A commercial application of the same method to institutional decisions, offered as the{' '}
-                <Link href="/institutional/decision-twin">AbrahamMoses Decision Twin</Link>. Today it consists of the
-                evidence workspace, the Decision Room, Deep Analysis and Decision Passport issuing for named workspace members, and a public sample room on fictional data. It
-                has not been validated, reviewed or used by any bank, fund or institution, and client data is used only under
-                a written agreement.
-              </p>
-            </div>
-          </div>
-          <p>
-            <Link className="am-btn am-btn--gold" href="/institutional/decision-room">
-              Open the Decision Room
-            </Link>{' '}
-            <Link className="am-btn" href="/institutional/decision-room/sample">
-              Sample room
-            </Link>{' '}
-            <span className="am-tiny">The sample room: a synthetic $120M private credit facility, traced from ten documents to a reproducible Decision Passport.</span>
-          </p>
-        </section>
-
-        <section className="am-section" aria-labelledby="review-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">Review today</p>
-            <h2 className="am-h2" id="review-title">
-              Where the {revisions.length} public revisions stand
-            </h2>
-          </div>
-          <ul className="am-inst-states">
-            {byStatus.map(({ status, n }) => (
-              <li key={status}>
-                <span className="am-inst-states__n">{n}</span>
-                <ReviewChip status={status} />
-              </li>
-            ))}
-          </ul>
-          <p className="am-tiny">
-            Counted from the record this page was built from. Named editors and external reviewers will be listed, on the{' '}
-            <Link href="/about#editorial">About page</Link> and on every revision they review, as they are appointed; the record
-            does not attribute review to anyone who has not done it.
-          </p>
-        </section>
-
-        <section className="am-section" aria-labelledby="docs-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">Published documentation</p>
-            <h2 className="am-h2" id="docs-title">
-              What to read before relying on the record
-            </h2>
-          </div>
-          <div className="am-cols4">
-            {DOCS.map((d) => (
-              <section className="am-col" key={d.title} aria-label={d.title}>
-                <div className="am-col__h">
-                  <h3>{d.title}</h3>
-                  <p>{d.text}</p>
+        <ul className="dtw-found">
+          {findings.map((f) => (
+            <li key={f.id}>
+              <p className="dtw-found__k">{f.kind}</p>
+              <h3>{f.title}</h3>
+              <dl>
+                <div>
+                  <dt>{f.a.doc}</dt>
+                  <dd>{f.a.value}</dd>
                 </div>
-                <ul className="am-col__b am-linklist">
-                  {d.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href}>{l.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </section>
+                <div>
+                  <dt>{f.b ? f.b.doc : 'The appraisal it cites'}</dt>
+                  <dd>{f.b ? f.b.value : 'Not provided'}</dd>
+                </div>
+              </dl>
+              <p className="dtw-found__do">{f.action}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <section className="am-section" aria-labelledby="contact-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">Contact</p>
-            <h2 className="am-h2" id="contact-title">
-              Corrections and enquiries
-            </h2>
+      <section className="dtw-sec am-wrap" aria-labelledby="dtw-how">
+        <header>
+          <h2 id="dtw-how">From documents to a record you can check</h2>
+          <p>Four parts, used in this order. A person makes every approval.</p>
+        </header>
+        <ol className="dtw-steps">
+          {STEPS.map((s) => (
+            <li key={s.name}>
+              <h3>
+                <Link href={s.href}>{s.name}</Link>
+              </h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="dtw-sec am-wrap" aria-labelledby="dtw-today">
+        <header>
+          <h2 id="dtw-today">Where it stands today</h2>
+          <p>This is an early product. These are the first things a risk team would ask.</p>
+        </header>
+        <div className="dtw-today">
+          <div>
+            <h3>Works now</h3>
+            <ul>
+              <li>Private workspaces for named members</li>
+              <li>Review by a second person, enforced by the system</li>
+              <li>Signed passports that can be checked and revoked</li>
+              <li>A public sample room on fictional data</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not in place</h3>
+            <ul>
+              <li>No customers yet, and no institution has validated it</li>
+              <li>No ISO 27001 or SOC 2, and no external penetration test</li>
+              <li>No scheduled database backups</li>
+              <li>No connections to your own systems</li>
+            </ul>
           </div>
           <p>
-            {contact.general ? (
-              <>
-                Write to <a href={`mailto:${contact.general}`}>{contact.general}</a> and cite the claim code.
-              </>
-            ) : (
-              <>A contact address for corrections and enquiries will be published here and on the About page.</>
-            )}
+            <Link href="/institutional/trust">Trust and security, with every known gap</Link>
           </p>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <section className="dtw-pilot" id="pilot" aria-labelledby="dtw-pilot-title">
+        <div className="am-wrap dtw-pilot__in">
+          <div>
+            <h2 id="dtw-pilot-title">Try it on one real decision</h2>
+            <p>
+              A 90-day pilot that starts on a date agreed with you in writing. Client data is used only under a written
+              agreement.
+            </p>
+          </div>
+          <div>
+            <p className="dtw-price">
+              {pilot.price} <span>one-off</span>
+            </p>
+            <ul>
+              {pilot.includes.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="dtw-actions">
+              <Link className="dtw-btn dtw-btn--solid" href="/institutional/decision-twin#pricing">
+                Read the pilot terms
+              </Link>
+              {ask ? (
+                <a className="dtw-btn" href={ask}>
+                  Ask a question
+                </a>
+              ) : null}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <p className="dtw-origin am-wrap">
+        Built by {SELLER.name} on the method developed for <Link href={recordHome()}>AbrahamMoses</Link>, a public research record where
+        every claim names its source and every disagreement stays visible.
+      </p>
     </main>
   );
 }

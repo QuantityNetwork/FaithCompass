@@ -4,7 +4,7 @@ import { DecisionTwinFooter, SiteFooter } from '@/components/shell/footer';
 import { FrontSwitch } from '@/components/shell/front-switch';
 import { SiteHeader } from '@/components/shell/header';
 import { THEME_INIT_SCRIPT } from '@/components/shell/theme';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, canonicalOrigin } from '@/lib/site/config';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, canonicalOrigin, twinHome, twinLinkOrigin } from '@/lib/site/config';
 import './fonts.css';
 import './globals.css';
 import './site.css';
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader twinHome={twinHome()} twinOrigin={twinLinkOrigin()} />
         {children}
         <FrontSwitch record={<SiteFooter />} twin={<DecisionTwinFooter />} />
         {/* The palette searches the scholarly record, so it stays on that side. */}

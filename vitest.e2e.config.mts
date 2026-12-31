@@ -7,7 +7,8 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/e2e/**/*.e2e.ts'],
+    // The two-address suite needs its own build: npm run test:e2e:split.
+    include: [process.env.E2E_SPLIT ? 'tests/e2e/**/*.split.ts' : 'tests/e2e/**/*.e2e.ts'],
     testTimeout: 120_000,
     hookTimeout: 120_000,
     fileParallelism: false,

@@ -658,7 +658,7 @@ export function openApiDocument() {
     ],
     tags: [
       { name: 'evidence', description: 'Evidence Intelligence endpoints, outside v1 versioning.' },
-      { name: 'institutional-demo', description: 'Sagolik Institutional Decision Room demonstration: synthetic data, read-only, outside v1 versioning.' },
+      { name: 'institutional-demo', description: 'Decision Room demonstration of Sagolik’s Decision Twin: synthetic data, read-only, outside v1 versioning.' },
     ],
     paths,
     components: { schemas: components },

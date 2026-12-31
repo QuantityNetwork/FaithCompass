@@ -22,10 +22,9 @@
 .da-wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
 @media (max-width: 640px) { .da-wrap { padding: 0 18px; } }
 
-.da-masthead { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 2px solid var(--da-navy); }
-.da-masthead__logo { display: block; width: min(433px, 70vw); height: auto; }
-.da-masthead__status { margin: 0; font: 600 11px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--da-navy); border: 1px solid var(--da-navy); padding: 6px 10px; white-space: nowrap; }
-@media (max-width: 560px) { .da-masthead { flex-wrap: wrap; } }
+/* Names the product on a printed or saved report; on screen the site header does. */
+.da-masthead { display: none; }
+.da-masthead__name { margin: 0; font: 600 16px/1.2 var(--sans); color: var(--da-navy); }
 .da-intro { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 32px; padding: 34px 0 30px; border-bottom: 1px solid var(--da-rule); }
 @media (max-width: 860px) { .da-intro { grid-template-columns: 1fr; gap: 12px; } }
 .da-intro h1 { margin: 0; font: 400 44px/1.05 var(--serif); color: var(--da-navy); letter-spacing: -0.01em; }
@@ -170,11 +169,10 @@
 @page { size: A4; margin: 18mm 16mm 20mm; }
 @media print {
   body { background: #fff !important; }
-  .am-hdr, .site-header, .site-footer, footer, .subnav, nav:not(.da-nav), .da-notice, .da-start, .da-actions, .da-nav, .da-doc, .ws-msg, .da-intro, .da-masthead__status, .skip-link { display: none !important; }
+  .am-hdr, .site-header, .site-footer, footer, .subnav, nav:not(.da-nav), .da-notice, .da-start, .da-actions, .da-nav, .da-doc, .ws-msg, .da-intro, .skip-link { display: none !important; }
   .da-page { padding: 0; }
   .da-wrap { max-width: none; padding: 0; }
-  .da-masthead { padding-bottom: 10px; }
-  .da-masthead__logo { width: 62mm; }
+  .da-masthead { display: block; padding-bottom: 10px; border-bottom: 2px solid var(--da-navy); }
   .da { margin-top: 0; gap: 0; }
   .da-report { border-top: 0; padding-top: 8mm; }
   .da-layout { display: block; margin-top: 6mm; }

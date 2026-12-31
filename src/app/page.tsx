@@ -11,6 +11,7 @@ import { checkRecord } from '@/lib/record/integrity';
 import { getRecord, latestRevisions } from '@/lib/record/record';
 import { CLASSIFICATION_META, isEditorVerified } from '@/lib/record/taxonomy';
 import './home.css';
+import { twinHome } from '@/lib/site/config';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -48,7 +49,7 @@ const JOURNEY: Array<{ step: string; text: string; href: string; where: string }
 const WAYS_IN = [
   { who: 'Readers', text: 'Open a claim and see the passage, the edition, the kind of claim it is and who disputes it.', href: '/claims', chips: ['Evidence'] },
   { who: 'Researchers', text: 'Take a question through the record, compare positions and challenge the assumptions behind them.', href: '/research', chips: ['Research', 'Compare'] },
-  { who: 'Libraries and faculties', text: 'See who is responsible for the record, how it is governed and what review has and has not happened.', href: '/institutional', chips: ['About', 'Methodology'] },
+  { who: 'Libraries and faculties', text: 'See who is responsible for the record, how it is governed and what review has and has not happened.', href: '/libraries', chips: ['About', 'Methodology'] },
   { who: 'Developers', text: 'The same claims and review states through a REST API and an MCP server.', href: '/developers', chips: ['REST', 'MCP'] },
 ];
 
@@ -480,7 +481,7 @@ export default function Home() {
 
       <p className="h-other am-wrap">
         The same way of tracing a conclusion to its sources is used for business decisions in a separate product,{' '}
-        <Link href="/decision-twin">Decision Twin</Link>.
+        <Link href={twinHome()}>Decision Twin</Link>.
       </p>
     </main>
   );

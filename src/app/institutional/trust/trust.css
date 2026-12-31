@@ -1,8 +1,4 @@
 /* Trust pages: the Decision Passport register (passport.css) plus a few parts of their own. Scoped under .tr-page. */
-.tr-mark { display: flex !important; align-items: center; gap: 14px; flex-wrap: wrap; line-height: 1.2 !important; text-decoration: none !important; }
-.tr-mark img { display: block; width: min(262px, 60vw); height: auto; }
-.tr-mark span { font: 400 22px/1.1 var(--serif); color: var(--dp-navy); padding-left: 14px; border-left: 1px solid var(--dp-rule-2); }
-@media (max-width: 520px) { .tr-mark span { padding-left: 0; border-left: 0; font-size: 19px; } }
 
 .tr-page .dp-table th, .tr-page .dp-table td { min-width: 7rem; }
 .tr-page .dp-table td:last-child { min-width: 12rem; }
@@ -48,7 +44,7 @@
 .tr-sign div { border-top: 1px solid var(--dp-navy); padding-top: 8px; font: 400 13px/1.5 var(--sans); color: var(--dp-grey); min-height: 64px; }
 
 @media print {
-  .tr-page .dp-masthead__status, .tr-noprint { display: none !important; }
+  .tr-noprint { display: none !important; }
 }
 
 /* Data tables become one block per row on phones, each value labelled: readable, nothing to scroll sideways. */

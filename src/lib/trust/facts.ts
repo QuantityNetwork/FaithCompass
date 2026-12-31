@@ -8,7 +8,7 @@
  * as a gap, not described as planned-and-done.
  */
 
-export const TRUST_VERSION = '1.0';
+export const TRUST_VERSION = '1.1';
 /** The day the facts below were last checked against the live configuration. */
 export const TRUST_CHECKED = '21 October 2026';
 
@@ -65,5 +65,5 @@ export const GAPS: { control: string; status: GapStatus; note: string }[] = [
   { control: 'External penetration test', status: 'not in place', note: 'No external penetration test has been carried out. Automated security regression tests run in CI on every change.' },
   { control: 'Point-in-time recovery and scheduled backups of Firestore', status: 'not in place', note: 'Neither is enabled. Scheduled backups require a billing account on the Google Cloud project, which it does not have today. Delete protection on the database is enabled.' },
   { control: 'Dedicated security and privacy contact', status: 'owner decision', note: 'Security and privacy questions go to the operator’s general contact address.' },
-  { control: 'Business continuity', status: 'not in place', note: 'AbrahamMoses is run by a single operator; there is no second person on call.' },
+  { control: 'Business continuity', status: 'not in place', note: 'The Decision Twin is run by a single operator; there is no second person on call.' },
 ];

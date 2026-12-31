@@ -8,6 +8,8 @@
  * reports whether the origin is configured and whether requests arrive on it.
  */
 
+import { TWIN_BASE, split } from './fronts.mjs';
+
 export const SITE_NAME = 'AbrahamMoses';
 export const SITE_TAGLINE = 'Structured Theological Intelligence';
 export const SITE_DESCRIPTION =
@@ -75,6 +77,45 @@ export function legacyOrigins(): string[] {
 
 export function absoluteUrl(path: string): string {
   return `${canonicalOrigin()}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+/** The Decision Twin's own site (see fronts.mjs). */
+export const TWIN_NAME = 'Decision Twin';
+export const TWIN_TITLE = 'Decision Twin by Sagolik';
+
+/** The origin of the Decision Twin's pages: its own address, or this host where one host serves both sides. */
+export function twinOrigin(): string {
+  return split()?.twin ?? canonicalOrigin();
+}
+
+export function twinUrl(path: string): string {
+  return `${twinOrigin()}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+/** The Decision Twin's homepage path on its own origin. */
+export function twinHomePath(): string {
+  return split() ? '/' : TWIN_BASE;
+}
+
+/** Prefix for links to the Decision Twin's pages: its address when it has its own, else nothing (see twinHref). */
+export function twinLinkOrigin(): string {
+  return split()?.twin ?? '';
+}
+
+/** Links between the two homepages: absolute when they are two sites. */
+export function twinHome(): string {
+  const s = split();
+  return s ? `${s.twin}/` : TWIN_BASE;
+}
+export function recordHome(): string {
+  const s = split();
+  return s ? `${s.record}/` : '/';
+}
+
+/** Where Google sign-in still works until it accepts the Decision Twin's address; null once it has moved or is not split. */
+export function previousSignInOrigin(): string | null {
+  const s = split();
+  return s && !s.signInMoved ? s.record : null;
 }
 
 /** Contact addresses published in the legal pages, when the operator has configured them. */

@@ -5,7 +5,7 @@
  *
  * Loaded lazily, only when a feature needs it, so pages that do not sign in ship no Firebase code.
  */
-import { REDIRECT_CODES } from './google';
+import { REDIRECT_CODES, googleAcceptsHost } from './google';
 import { authorizedDomains, errorCode, sendWithContinueFallback, type SendOutcome } from './verification';
 import { firebaseWebConfig } from './web-config';
 
@@ -66,6 +66,13 @@ export async function signInWithEmail(email: string, password: string): Promise<
 async function domainsFor(auth: import('firebase/auth').Auth): Promise<string[] | null> {
   if (localEmulators()) return null;
   return authorizedDomains(auth.app.options.apiKey ?? '');
+}
+
+/** Whether Google sign-in works on the address this page was opened at; null when that cannot be told. */
+export async function googleAcceptsThisAddress(): Promise<boolean | null> {
+  const c = firebaseWebConfig();
+  if (!c.ok || localEmulators()) return null;
+  return googleAcceptsHost(window.location.hostname, await authorizedDomains(c.config.apiKey));
 }
 
 /**

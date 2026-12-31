@@ -15,7 +15,7 @@ export default function DpaPage() {
     <>
       <Intro kicker="Trust and security · Data Processing Agreement" title="Data Processing Agreement">
         <p>
-          A template for the agreement under Article 28 GDPR that governs client data in an AbrahamMoses workspace: the customer is the controller and Sagolik the processor. Client data is processed
+          A template for the agreement under Article 28 GDPR that governs client data in a Decision Twin workspace: the customer is the controller and Sagolik the processor. Client data is processed
           only once both parties have signed it.
         </p>
         <p className="dp-row tr-noprint">

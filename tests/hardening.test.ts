@@ -77,10 +77,8 @@ describe('release identity and operator contact on /status', () => {
       expect(on.result).toBe('pass');
       expect(on.detail).toContain('Operator: Sagolik, Halmstad, Sweden.');
       expect(on.detail).not.toMatch(/Mikael|Andersson/);
-      const pilot = (await statusReport(new Request('http://localhost/api/v1/status'), probe)).checks.find((c) => c.id === 'pilot_checkout')!;
-      expect(pilot.result).toBe('pass');
-      expect(pilot.detail).toContain('https://buy.stripe.com/14AeVdabp5FnfMn8NMeEo0d');
-      expect(pilot.detail).toContain('Seller: Sagolik, Halmstad, Sweden. Contact: markus@sagolik.com. Prices exclude VAT; the seller is not VAT-registered.');
+      // The record's status covers the record: nothing about the Decision Twin's sales.
+      expect(JSON.stringify(await statusReport(new Request('http://localhost/api/v1/status'), probe))).not.toMatch(/stripe|pilot/i);
       delete process.env.ABRAHAMMOSES_CONTACT;
       const off = (await statusReport(new Request('http://localhost/api/v1/status'), probe)).checks.find((c) => c.id === 'legal_contact')!;
       expect(off.result).toBe(process.env.ABRAHAMMOSES_PRIVACY_CONTACT ? 'pass' : 'warn');

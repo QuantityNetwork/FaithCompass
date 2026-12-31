@@ -163,16 +163,18 @@ describe('Deep Analysis profile', () => {
 
   it('normalises and validates the input; pilot interest is off unless ticked', () => {
     const ok = checkProfile({ organisation: '  Example   Sparbank ', role: 'compliance', pilotInterest: false }, 'a@b.example', PRIVACY_VERSION);
-    expect(ok).toEqual({ ok: true, fields: { organisation: 'Example Sparbank', role: 'compliance', pilotInterest: false, consentVersion: CONSENT_VERSION, privacyVersion: '1.3', email: 'a@b.example', source: 'deep-analysis' } });
-    expect(checkProfile({ organisation: ' ', role: 'compliance', pilotInterest: false }, null, '1.3')).toMatchObject({ ok: false, field: 'organisation' });
-    expect(checkProfile({ organisation: 'x'.repeat(ORG_MAX + 1), role: 'compliance', pilotInterest: false }, null, '1.3')).toMatchObject({ ok: false, field: 'organisation' });
-    expect(checkProfile({ organisation: 'Bank', role: '', pilotInterest: true }, null, '1.3')).toMatchObject({ ok: false, field: 'role' });
-    expect(checkProfile({ organisation: 'Bank', role: 'ceo' as never, pilotInterest: false }, null, '1.3')).toMatchObject({ ok: false, field: 'role' });
+    expect(ok).toEqual({ ok: true, fields: { organisation: 'Example Sparbank', role: 'compliance', pilotInterest: false, consentVersion: CONSENT_VERSION, privacyVersion: '1.4', email: 'a@b.example', source: 'deep-analysis' } });
+    expect(checkProfile({ organisation: ' ', role: 'compliance', pilotInterest: false }, null, '1.4')).toMatchObject({ ok: false, field: 'organisation' });
+    expect(checkProfile({ organisation: 'x'.repeat(ORG_MAX + 1), role: 'compliance', pilotInterest: false }, null, '1.4')).toMatchObject({ ok: false, field: 'organisation' });
+    expect(checkProfile({ organisation: 'Bank', role: '', pilotInterest: true }, null, '1.4')).toMatchObject({ ok: false, field: 'role' });
+    expect(checkProfile({ organisation: 'Bank', role: 'ceo' as never, pilotInterest: false }, null, '1.4')).toMatchObject({ ok: false, field: 'role' });
   });
 
-  it('is described in the privacy policy, whose version was bumped', () => {
-    expect(PRIVACY_VERSION).toBe('1.3');
-    const privacy = read('src/app/privacy/page.tsx');
+  it('is described in the Decision Twin’s privacy policy, not in the record’s', () => {
+    expect(PRIVACY_VERSION).toBe('1.4');
+    expect(read('src/app/privacy/page.tsx')).not.toMatch(/id="(profile|deep-analysis)"|OpenAI|Stripe/);
+    const privacy = read('src/app/institutional/privacy/page.tsx');
+    expect(privacy).toContain('id="deep-analysis"');
     expect(privacy).toContain('id="profile"');
     expect(privacy).toContain('Article 6(1)(a)');
   });

@@ -14,7 +14,7 @@ export default function WorkspacePage() {
   return (
     <main id="main" className="shell page ws">
       <PageIntro
-        eyebrow="Institutional · Private workspaces"
+        eyebrow="Private workspaces"
         title="Evidence workspace"
         lede="Import source documents, propose a decision that cites their passages, have a second person review it, and export the record as a passport bundle that can be verified offline."
       />

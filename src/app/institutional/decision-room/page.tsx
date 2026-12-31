@@ -7,7 +7,7 @@ import '../workspace/deep-analysis/deep-analysis.css';
 import './decision-room.css';
 
 export const metadata: Metadata = {
-  title: 'Decision Room · Institutional',
+  title: 'Decision Room',
   description:
     'A room for each decision in your evidence workspace: the decision record, the cited evidence, Deep Analysis findings, contradictions, an evidence counterfactual, the two-person review and the Decision Passport.',
   alternates: { canonical: '/institutional/decision-room' },
@@ -26,16 +26,7 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
     <main id="main" className="ws da-page rm-page">
       <div className="da-wrap">
         <header className="da-masthead">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="da-masthead__logo rm-logo"
-            src="/brand/decision-room/logo-decision-room.png"
-            srcSet="/brand/decision-room/logo-decision-room.png 1x, /brand/decision-room/logo-decision-room@2x.png 2x"
-            alt="AbrahamMoses — Decision Room"
-            width={520}
-            height={112}
-          />
-          <p className="da-masthead__status">Institutional</p>
+          <p className="da-masthead__name">Decision Twin by Sagolik</p>
         </header>
         <div className="da-intro">
           <h1>Decision Room</h1>

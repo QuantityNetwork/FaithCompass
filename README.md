@@ -11,6 +11,10 @@ altered and without the system pretending the disagreement has gone away.
 People use it through the website; applications through a REST API; AI agents
 through an MCP server. All three read the same record, from one canonical host.
 
+The same repository and deployment also hold a separate product, the
+**Decision Twin** by Sagolik, on its own address with its own name, menu,
+sitemap and policies. See [Two sites, one deployment](#two-sites-one-deployment).
+
 - [What is here](#what-is-here)
 - [The review, finding by finding](#the-review-finding-by-finding)
 - [Running it](#running-it)
@@ -91,6 +95,8 @@ claude mcp add --transport http abrahammoses http://localhost:3000/mcp
 | `ABRAHAMMOSES_PUBLIC_ORIGIN` | Production, **at build and run time** | Canonical origin, e.g. `https://abraham.sagolik.com`. Every URL in pages, API responses, the MCP manifest, canonical links and the sitemap uses it. Unset, a Vercel preview names its own branch URL, a Vercel production build names the project’s production domain, and anything else names `http://localhost:3000`. Set it for Production only, so previews keep their own URL. |
 | `ABRAHAMMOSES_LEGACY_ORIGINS` | After a domain move | Comma-separated previous canonical origins that keep serving this deployment, e.g. `https://abraham.sagolik.com`. They are listed as secondary `servers` in the OpenAPI document, named on `/developers`, and accepted by the `/status` canonical-origin check. The canonical origin itself is ignored here. |
 | `ABRAHAMMOSES_REDIRECT_LEGACY_HOSTS` | Only once the new domain is live, **at build time** | `1` makes every page on a legacy host answer 308 with the same path and query on `ABRAHAMMOSES_PUBLIC_ORIGIN` (`next.config.mjs` → `src/lib/site/legacy-redirects.mjs`). `/api/*`, `/mcp` and `/_next/*` are never redirected, so REST and MCP clients configured with the old host keep working. It has no effect unless `ABRAHAMMOSES_PUBLIC_ORIGIN` is an `https` origin. Off by default. |
+| `DECISION_TWIN_PUBLIC_ORIGIN` | Production, **at build and run time** | The Decision Twin’s own address, `https://decisiontwin.sagolik.com`. With `ABRAHAMMOSES_PUBLIC_ORIGIN` it turns the [two-site split](#two-sites-one-deployment) on. Unset, one host serves both sides. |
+| `DECISION_TWIN_SIGN_IN_MOVED` | Once Firebase accepts the new address, **at build and run time** | `1` also redirects the members’ pages from the record’s address. |
 | `ABRAHAMMOSES_PRIVACY_CONTACT` | Before promoting the site | Address named in the Privacy Policy. The status page warns while it is unset. |
 | `ABRAHAMMOSES_CONTACT` | Recommended | Corrections and enquiries address on About and Terms. |
 | `API_RATE_LIMIT_PER_MINUTE` | No | Per-client limit for REST and MCP (default 120). |
@@ -160,6 +166,31 @@ with a valid certificate:
 Setting step 2 before the domain resolves would publish canonical links, Open
 Graph images and API URLs that do not work, so do not set it early. Rolling
 back is unsetting the variables and redeploying.
+
+### Two sites, one deployment
+
+AbrahamMoses is the scholarly record. The Decision Twin is a finance product
+that Sagolik sells. Since 31 December 2026 they have separate names and
+addresses (owner decision); `src/lib/site/fronts.mjs` holds the rules and
+`next.config.mjs` applies them.
+
+- **`decisiontwin.sagolik.com`** shows the Decision Twin’s homepage at `/` and
+  its own `robots.txt`, sitemap, icons and 404. Record pages and endpoints
+  redirect to `abrahammoses.com`.
+- **`abrahammoses.com`** redirects `/institutional/*` to the Decision Twin and
+  `/institutional` itself to `/libraries`, the governance page that used to be
+  there.
+- The Decision Twin’s inner pages keep their `/institutional/...` paths, because
+  issued passports name them. For the same reason the signed passport format,
+  its key file and the offline verifier keep the earlier name.
+- Until Google sign-in accepts the new address, the members’ pages (workspace,
+  sign-in, Deep Analysis, Decision Room) also stay open on `abrahammoses.com`.
+  To finish: Firebase console → Authentication → Settings → Authorised domains →
+  add `decisiontwin.sagolik.com`; then set `DECISION_TWIN_SIGN_IN_MOVED=1` and
+  redeploy.
+- Locally and in previews one host serves both, with the Decision Twin’s
+  homepage at `/institutional`. `npm run test:e2e:split` builds and tests the
+  two-address arrangement.
 
 ## The record and the editorial workflow
 

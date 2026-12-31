@@ -1,7 +1,7 @@
 /**
  * Builds the downloadable DPA template from src/lib/trust/dpa.ts:
- *   public/trust/abrahammoses-dpa-template-v<version>.docx   (python-docx, scripts/trust/build_dpa.py)
- *   public/trust/abrahammoses-dpa-template-v<version>.pdf    (LibreOffice, from the .docx)
+ *   public/trust/decision-twin-dpa-template-v<version>.docx   (python-docx, scripts/trust/build_dpa.py)
+ *   public/trust/decision-twin-dpa-template-v<version>.pdf    (LibreOffice, from the .docx)
  *   public/trust/dpa-manifest.json                            (content digest; tests/trust.test.ts checks it)
  *
  *   npx tsx scripts/trust/build-dpa.ts

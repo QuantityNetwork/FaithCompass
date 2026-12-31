@@ -266,7 +266,7 @@ describe('demonstration API', () => {
 
 describe('Decision Twin product facts', () => {
   it('states the product name, tagline and principle from the brief', () => {
-    expect(PRODUCT.name).toBe('AbrahamMoses Decision Twin');
+    expect(PRODUCT.name).toBe('Decision Twin');
     expect(PRODUCT.tagline).toBe('Evidence Today. Wisdom Tomorrow.');
     expect(PRODUCT.principle).toBe('Evidence informs. Humans decide. The system preserves the reasoning.');
   });

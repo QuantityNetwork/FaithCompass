@@ -19,6 +19,16 @@ export function prefersRedirect(userAgent: string, standalone = false): boolean 
   return /\b(FBAN|FBAV|Instagram|LinkedInApp|Line\/|MicroMessenger|GSA\/)\b|; wv\)/.test(userAgent);
 }
 
+/**
+ * Whether Google sign-in accepts this host: it, or a parent domain, is on the project's authorised-domains list (the
+ * SDK's own rule, which ignores case). Null when the list could not be read: then let the user try.
+ */
+export function googleAcceptsHost(host: string, domains: readonly string[] | null): boolean | null {
+  if (!domains) return null;
+  const h = host.toLowerCase();
+  return domains.some((d) => h === d.toLowerCase() || h.endsWith(`.${d.toLowerCase()}`));
+}
+
 export function googleFailure(e: unknown, origin = ''): GoogleFailure {
   const code = (e as { code?: string })?.code ?? '';
   const host = origin ? new URL(origin).host : 'this address';

@@ -57,17 +57,6 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
     <main id="main" className="am-page dr">
       <div className="am-wrap">
         <header className="am-page__head">
-          <div className="dt-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/decision-room/logo-decision-room.png"
-              srcSet="/brand/decision-room/logo-decision-room.png 1x, /brand/decision-room/logo-decision-room@2x.png 2x"
-              alt="AbrahamMoses — Decision Room"
-              width={420}
-              height={90}
-              style={{ maxWidth: '78vw', height: 'auto' }}
-            />
-          </div>
           <p className="am-eyebrow">Decision Room · Sample room · Synthetic case</p>
           <h1 className="am-h1">Sample room</h1>
           <p className="am-tiny">
@@ -82,9 +71,8 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
           </p>
           <SyntheticNotice>
             <p className="am-tiny">
-              AbrahamMoses is a scholarly research record. Sagolik Institutional is a <strong>proposed</strong> commercial
-              application of the same method (sources, assumptions, dependencies, review) to institutional decisions. It has
-              not been validated by any bank or institution. <Link href="/institutional#decision-room">More on the difference</Link>.
+              The Decision Twin has not been validated by any bank or institution.{' '}
+              <Link href="/institutional/decision-twin#status">What works today</Link>.
             </p>
           </SyntheticNotice>
         </header>
@@ -214,7 +202,7 @@ export default async function DecisionRoomPage({ searchParams }: { searchParams:
             </dl>
           </details>
           <p className="am-tiny">
-            <Link href="/institutional/decision-twin">About {PRODUCT.name}: the six layers and what is demonstrated now</Link>
+            <Link href="/institutional/decision-twin">The {PRODUCT.name}: the six layers and what is demonstrated now</Link>
           </p>
         </section>
 

@@ -246,7 +246,7 @@ export function ReportView({ report, onJson, recorded }: { report: Report; onJso
               <table className="da-memo__head">
                 <tbody>
                   <tr><th scope="row">To</th><td>The reader of this report</td></tr>
-                  <tr><th scope="row">From</th><td>AbrahamMoses Deep Analysis ({report.engine.version}{fs.layer === 'ai' && ai.model ? `, AI layer ${ai.model}` : ', rule-based'})</td></tr>
+                  <tr><th scope="row">From</th><td>Deep Analysis by Sagolik ({report.engine.version}{fs.layer === 'ai' && ai.model ? `, AI layer ${ai.model}` : ', rule-based'})</td></tr>
                   <tr><th scope="row">Date</th><td>{issued}</td></tr>
                   <tr><th scope="row">Re</th><td>{report.overview.title || report.document.filename}</td></tr>
                 </tbody>
@@ -284,7 +284,7 @@ export function ReportView({ report, onJson, recorded }: { report: Report; onJso
                 </tbody>
               </table>
               <div className="da-memo__sign">
-                <p className="da-memo__signline">AbrahamMoses Deep Analysis</p>
+                <p className="da-memo__signline">Deep Analysis by Sagolik</p>
                 <p>Issued by software, not signed by a person. {report.disclaimer}</p>
                 <p className="ws-mono">Sealed SHA-256 {report.seal.reportSha256}</p>
               </div>

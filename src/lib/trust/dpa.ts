@@ -10,12 +10,12 @@ import { createHash } from 'node:crypto';
 import { FIRESTORE, HOSTING } from './facts';
 import { SUBPROCESSORS } from './subprocessors';
 
-export const DPA_VERSION = '1.0';
-export const DPA_DATE = '21 October 2026';
+export const DPA_VERSION = '1.1';
+export const DPA_DATE = '31 December 2026';
 export const DPA_STATUS = 'Template, subject to legal review and signature';
 export const DPA_FILES = {
-  docx: `/trust/abrahammoses-dpa-template-v${DPA_VERSION}.docx`,
-  pdf: `/trust/abrahammoses-dpa-template-v${DPA_VERSION}.pdf`,
+  docx: `/trust/decision-twin-dpa-template-v${DPA_VERSION}.docx`,
+  pdf: `/trust/decision-twin-dpa-template-v${DPA_VERSION}.pdf`,
 };
 
 export interface DpaClause {
@@ -34,11 +34,11 @@ export interface DpaAnnex {
 }
 
 export const DPA_TITLE = 'Data Processing Agreement';
-export const DPA_SUBTITLE = 'AbrahamMoses private workspaces, Deep Analysis and Decision Passport';
+export const DPA_SUBTITLE = 'Decision Twin private workspaces, Deep Analysis and Decision Passport';
 
 export const DPA_PARTIES: [string, string][] = [
   ['Controller', '[Customer’s legal name], [registration number], [address] (the “Customer”), acting as controller.'],
-  ['Processor', 'Sagolik, Halmstad, Sweden (the “Processor”), the operator of AbrahamMoses, acting as processor. Sagolik is not VAT-registered.'],
+  ['Processor', 'Sagolik, Halmstad, Sweden (the “Processor”), the operator of the Decision Twin, acting as processor. Sagolik is not VAT-registered.'],
 ];
 
 export const DPA_CLAUSES: DpaClause[] = [
@@ -46,7 +46,7 @@ export const DPA_CLAUSES: DpaClause[] = [
     n: '1',
     title: 'Background and scope',
     paras: [
-      'The Customer uses AbrahamMoses under the Terms of Sale for a Decision Twin pilot or another written agreement between the parties (the “Main Agreement”). In doing so the Processor processes personal data on the Customer’s behalf.',
+      'The Customer uses the Decision Twin under the Terms of Sale for a Decision Twin pilot or another written agreement between the parties (the “Main Agreement”). In doing so the Processor processes personal data on the Customer’s behalf.',
       'This Agreement applies to all personal data the Processor processes for the Customer under the Main Agreement, as described in Annex 1. It forms part of the Main Agreement. If they conflict on the processing of personal data, this Agreement prevails.',
       'Terms such as “personal data”, “processing”, “controller”, “processor”, “data subject” and “personal data breach” have the meanings given in Regulation (EU) 2016/679 (the “GDPR”).',
     ],
@@ -122,7 +122,7 @@ export const DPA_CLAUSES: DpaClause[] = [
     title: 'Information and audits',
     ref: 'Art. 28(3)(h)',
     paras: [
-      'The Processor makes available to the Customer the information necessary to demonstrate compliance with Article 28 GDPR, including the security description on the AbrahamMoses Trust pages and answers to reasonable written questions.',
+      'The Processor makes available to the Customer the information necessary to demonstrate compliance with Article 28 GDPR, including the security description on the Decision Twin’s Trust pages and answers to reasonable written questions.',
       'The Processor allows for and contributes to audits, including inspections, by the Customer or an auditor it mandates who is bound by confidentiality, on at least 30 days’ written notice, during normal business hours, no more than once a year unless a personal data breach or a supervisory authority requires otherwise. Each party bears its own costs.',
       'The Processor holds no ISO/IEC 27001 certification or SOC 2 report and has not commissioned an external penetration test. It does not offer these as evidence.',
     ],
@@ -162,7 +162,7 @@ export const DPA_ANNEXES: DpaAnnex[] = [
     n: '1',
     title: 'Details of the processing',
     rows: [
-      ['Subject matter', 'Provision of AbrahamMoses private workspaces, the Decision Room, Deep Analysis and Decision Passport issuing under the Main Agreement.'],
+      ['Subject matter', 'Provision of Decision Twin private workspaces, the Decision Room, Deep Analysis and Decision Passport issuing under the Main Agreement.'],
       ['Duration', 'The term of the Main Agreement, and the deletion period in Clause 8.'],
       ['Nature and purpose', 'Storage of documents the Customer’s users import; analysis of those documents (rule-based, and with the AI layer when a user switches it on); recording of decisions, reviews, approvals and passport issuance with an audit trail; verification of passports.'],
       ['Categories of data subjects', 'The Customer’s authorised users; persons named in the documents the Customer’s users upload (for example counterparties, borrowers, employees or signatories).'],

@@ -1,5 +1,8 @@
 /**
- * AbrahamMoses Decision Twin: product facts shown on the public site.
+ * Decision Twin by Sagolik: product facts shown on the public site.
+ *
+ * The product was called "AbrahamMoses Decision Twin" until 31 December 2026 (owner decision: separate name, separate
+ * address). The old name stays inside frozen file formats: passport contents, signature texts and bundle kinds.
  *
  * Source: owner product brief (2026-10-20). Everything here is descriptive.
  * Status labels say what this site demonstrates today; nothing below claims a
@@ -10,12 +13,14 @@ import { docValue } from './case';
 import { CONTROLS, DEFAULT_ASSUMPTIONS, PREMISES, type Assumptions } from './engine';
 
 export const PRODUCT = {
-  name: 'AbrahamMoses Decision Twin',
+  name: 'Decision Twin',
   tagline: 'Evidence Today. Wisdom Tomorrow.',
   principle: 'Evidence informs. Humans decide. The system preserves the reasoning.',
   positioning: 'A structured intelligence system for decisions that must withstand scrutiny. It models a decision, not a person.',
-  logo: { src: '/brand/decision-twin/decision-twin-logo-navy.svg', width: 2382, height: 1382 },
 } as const;
+
+export const TWIN_DESCRIPTION =
+  'One record per decision: the evidence it cites, the assumptions behind it, who reviewed it, and what would have to be wrong for it to fail.';
 
 /**
  * The seller of pilot reservations as shown on the site (owner instruction 2026-10-21): "Sagolik" only. Sagolik must
@@ -44,6 +49,7 @@ export function sellerContact(configured: string | null | undefined): string {
  * Stripe payment link for a pilot reservation (payment link plink_1USgj0G6rcRJryPyPwPo6y5w): Stripe's hosted
  * checkout, no keys and no server integration. The owner reactivates the link in Stripe together with the
  * production deploy (register item B10); until then Stripe shows the link's inactive message.
+ * The product name on the checkout page and the statement suffix are set in Stripe and still carry the earlier name.
  * Card statements read 'SWECANDY* ABRAHAMMOSES' (the link's statement_descriptor_suffix; account prefix unchanged).
  */
 export const PILOT_PAYMENT_LINK = 'https://buy.stripe.com/14AeVdabp5FnfMn8NMeEo0d';
@@ -113,7 +119,7 @@ export const LAYERS: { n: number; name: string; does: string; status: LayerStatu
     name: 'Evidence engine',
     does: 'Atomic claims, passages, citation checks and provenance.',
     status: 'PARTIAL',
-    now: 'Operational for the public AbrahamMoses research record (claims, sources, revisions). In the evidence workspace and the Decision Room every document and cited passage carries a SHA-256 hash.',
+    now: 'In the evidence workspace and the Decision Room every document and cited passage carries a SHA-256 hash, and every citation points to exact words.',
   },
   {
     n: 3,

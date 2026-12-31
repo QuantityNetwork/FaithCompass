@@ -33,7 +33,7 @@ describe('global navigation', () => {
       ['/system', 'Methodology'],
       ['/developers', 'Developers'],
       ['/status', 'Developers'],
-      ['/institutional', 'About'],
+      ['/libraries', 'About'],
       ['/about', 'About'],
       ['/privacy', 'About'],
       ['/terms', 'About'],

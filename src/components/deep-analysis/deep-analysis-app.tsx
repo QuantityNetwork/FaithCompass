@@ -146,8 +146,8 @@ export function DeepAnalysisApp() {
             .
           </li>
           <li>
-            Privacy: with the AI layer, the text of the document is sent to OpenAI for analysis. AbrahamMoses does not store the document or the report.
-            Without the AI layer, the text does not leave AbrahamMoses. See the <a href="/privacy#deep-analysis">privacy notice</a>.
+            Privacy: with the AI layer, the text of the document is sent to OpenAI for analysis. Sagolik does not store the document or the report.
+            Without the AI layer, the text does not leave our servers. See the <a href="/institutional/privacy#deep-analysis">privacy notice</a>.
           </li>
         </ol>
       </aside>

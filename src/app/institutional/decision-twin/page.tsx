@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DecisionTwinLogo } from '@/components/decision/brand';
 import {
   DEFAULT_WORKSPACE_SETTINGS,
   LAYERS,
@@ -19,7 +18,7 @@ import {
 import { legalContact } from '@/lib/site/config';
 
 export const metadata: Metadata = {
-  title: 'AbrahamMoses Decision Twin',
+  title: 'Status, plans and pricing',
   description:
     'An institutional platform that keeps a versioned record of why a decision was justified, what could invalidate it and who approves it. What works today, what is planned and what it is not.',
   alternates: { canonical: '/institutional/decision-twin' },
@@ -43,10 +42,7 @@ export default function DecisionTwinPage() {
     <main id="main" className="am-page dr">
       <div className="am-wrap">
         <header className="am-page__head">
-          <div className="dt-brand">
-            <DecisionTwinLogo height={140} />
-          </div>
-          <p className="am-eyebrow">Sagolik Institutional · Early access</p>
+          <p className="am-eyebrow">Early access</p>
           <h1 className="am-h1">{PRODUCT.name}</h1>
           <p className="am-lede">
             {PRODUCT.tagline} {PRODUCT.positioning}
@@ -149,23 +145,6 @@ export default function DecisionTwinPage() {
               ))}
             </dl>
           </details>
-        </section>
-
-        <section className="am-section" id="environments" aria-labelledby="env-title">
-          <div className="am-section__head">
-            <p className="am-eyebrow">Two environments</p>
-            <h2 className="am-h2" id="env-title">
-              AbrahamMoses Scholarly and Sagolik Institutional
-            </h2>
-          </div>
-          <p>
-            AbrahamMoses Scholarly is the public research record on this site. Sagolik Institutional, the home of the Decision
-            Twin, holds the private workspaces of named members under governance; controlled integrations and contractual service
-            levels are agreed with each customer in writing. The two share technology but keep access, data and editorial
-            responsibility separate; religious
-            research can be sensitive, so public and institutional workspaces stay apart.{' '}
-            <Link href="/institutional#decision-room">More on the difference</Link>.
-          </p>
         </section>
 
         <section className="am-section" id="legal" aria-labelledby="legal-title">

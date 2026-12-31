@@ -41,6 +41,10 @@ export default function SpecPage() {
             <tr><th scope="row">Revocation list</th><td><code>abrahammoses-passport-revocations</code> version 1; signed bytes <code>{'"AbrahamMoses revocation list v1\\n" + list_sha256 + "\\n" + kid + "\\n" + issued_at'}</code></td></tr>
           </tbody>
         </table>
+        <p>
+          The signed texts, file names and key address above keep the product’s earlier name, AbrahamMoses. They are part of the
+          format: changing one letter would make every passport already issued fail verification.
+        </p>
       </Section>
       <Disclaimer />
     </>

@@ -1,5 +1,4 @@
 /* Decision Room: the Deep Analysis register (deep-analysis.css, .da-*) plus a few room-specific pieces. Scoped. */
-.rm-page .rm-logo { width: min(520px, 78vw); }
 .rm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 28px; }
 .rm > * { min-width: 0; }
 .rm-account { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; justify-content: space-between; font: 400 14px/1.5 var(--sans); color: var(--da-grey); border-bottom: 1px solid var(--da-rule); padding-bottom: 10px; }
@@ -40,5 +39,3 @@
 .rm-page .da-kv th { width: 170px; }
 @media (max-width: 600px) { .rm-page .da-kv th { width: 110px; white-space: normal; } }
 @media print { .rm-actions, .rm-account, .rm-sample, .da-nav { display: none; } }
-.rm-page .da-masthead__status { white-space: nowrap; }
-@media (max-width: 560px) { .rm-page .da-masthead__status { display: none; } }

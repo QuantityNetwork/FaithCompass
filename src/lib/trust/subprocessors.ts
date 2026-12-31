@@ -1,5 +1,5 @@
 /**
- * Sub-processors: every third party that processes personal data or customer content for AbrahamMoses, as found in
+ * Sub-processors: every third party that processes personal data or customer content for the Decision Twin, as found in
  * the code and the production configuration (2026-10-21). tests/trust.test.ts fails if the code starts calling a
  * provider that is not on this list.
  */
@@ -59,7 +59,7 @@ export const SUBPROCESSORS: SubProcessor[] = [
     purpose: 'The optional AI layer of Deep Analysis: produces AI findings, each of which must quote the document verbatim or is discarded.',
     data: 'The text of the submitted document (up to about 300,000 characters) and the analysis instructions. Requests are sent with storage turned off (store: false). Under OpenAI’s API terms, API data is not used to train models and may be kept in abuse-monitoring logs for up to 30 days.',
     location: 'United States.',
-    when: 'Only when a signed-in user runs Deep Analysis with the AI layer switched on. Without it, the text does not leave AbrahamMoses.',
+    when: 'Only when a signed-in user runs Deep Analysis with the AI layer switched on. Without it, the text does not leave the Decision Twin.',
     safeguard: 'OpenAI Data Processing Addendum, with the EU standard contractual clauses.',
     links: [
       { label: 'OpenAI DPA', href: 'https://openai.com/policies/data-processing-addendum/' },
@@ -73,7 +73,7 @@ export const SUBPROCESSORS: SubProcessor[] = [
     name: 'Stripe',
     entity: 'Stripe Payments Europe, Limited, Ireland',
     purpose: 'Payment of pilot reservations on Stripe’s own checkout page; invoices and receipts.',
-    data: 'The buyer’s name, email address, billing address and payment details. Card details are entered on Stripe’s page and never reach AbrahamMoses. For fraud prevention and its legal duties Stripe acts as an independent controller.',
+    data: 'The buyer’s name, email address, billing address and payment details. Card details are entered on Stripe’s page and never reach the Decision Twin. For fraud prevention and its legal duties Stripe acts as an independent controller.',
     location: 'European Union and United States (Stripe’s infrastructure).',
     when: 'Only when an organisation pays for a pilot reservation. Stripe receives no workspace content.',
     safeguard: 'Stripe Data Processing Agreement, with the EU standard contractual clauses and the EU-U.S. Data Privacy Framework.',

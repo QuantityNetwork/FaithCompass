@@ -6,7 +6,7 @@ import { TrustFooter } from '../content';
 
 export const metadata: Metadata = {
   title: 'Sub-processors · Trust and security',
-  description: 'The third parties that process data for AbrahamMoses: purpose, data, location, transfer safeguard and each provider’s own data processing terms.',
+  description: 'The third parties that process data for the Decision Twin: purpose, data, location, transfer safeguard and each provider’s own data processing terms.',
   alternates: { canonical: '/institutional/trust/subprocessors' },
 };
 
@@ -15,7 +15,7 @@ export default function SubprocessorsPage() {
     <>
       <Intro kicker="Trust and security · Sub-processors" title="Sub-processors">
         <p>
-          Every third party that processes personal data or customer content for AbrahamMoses, taken from the code and the production configuration on {TRUST_CHECKED}. Customers with a signed Data
+          Every third party that processes personal data or customer content for the Decision Twin, taken from the code and the production configuration on {TRUST_CHECKED}. Customers with a signed Data
           Processing Agreement are told at least 30 days before a sub-processor is added or replaced and may object.
         </p>
       </Intro>

@@ -156,7 +156,7 @@ export function LeadCapture({ user }: { user: LeadUser | null }) {
         <input type="checkbox" checked={input.pilotInterest} onChange={(e) => setInput({ ...input, pilotInterest: e.target.checked })} /> {PILOT_CONSENT_TEXT}
       </label>
       <p className="da-terms">
-        Stored with your account in the EU, visible only to you and the operator, and never shared or sold. Remove it at any time here. See the <a href="/privacy#profile">privacy notice</a>.
+        Stored with your account in the EU, visible only to you and the operator, and never shared or sold. Remove it at any time here. See the <a href="/institutional/privacy#profile">privacy notice</a>.
       </p>
       {error ? <p className="ws-msg ws-msg--error" role="alert" id={`${id}-err`}>{error.message}</p> : null}
       <div className="da-row">

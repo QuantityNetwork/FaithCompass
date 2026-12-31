@@ -1,3 +1,4 @@
+import { frontRedirects, frontRewrites } from './src/lib/site/fronts.mjs';
 import { legacyHostRedirects } from './src/lib/site/legacy-redirects.mjs';
 
 /**
@@ -73,9 +74,19 @@ const nextConfig = {
     // Next data cache; keep server actions modest.
     serverActions: { bodySizeLimit: '2mb' },
   },
-  // Previous hosts → canonical origin. Empty (no redirects) unless ABRAHAMMOSES_REDIRECT_LEGACY_HOSTS=1.
+  // The two sites (AbrahamMoses, Decision Twin): each address serves its own side. Empty unless
+  // DECISION_TWIN_PUBLIC_ORIGIN is set. Then previous hosts → canonical origin: empty unless
+  // ABRAHAMMOSES_REDIRECT_LEGACY_HOSTS=1.
   async redirects() {
-    return legacyHostRedirects(process.env);
+    return [
+      ...frontRedirects(process.env),
+      ...legacyHostRedirects(process.env),
+      // The DPA template was reissued under the product's own name (v1.1); old links lead to the page that has it.
+      { source: '/trust/:file(abrahammoses-dpa-template-.+)', destination: '/institutional/trust/dpa', permanent: true },
+    ];
+  },
+  async rewrites() {
+    return frontRewrites(process.env);
   },
   async headers() {
     return [

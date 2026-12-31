@@ -5,13 +5,13 @@ import { PILOT_PAYMENT_LINK, SALES_STATUS, SELLER_LINE, TERMS_REVIEW_NOTE, VAT_N
 import { legalContact } from '@/lib/site/config';
 
 export const metadata: Metadata = {
-  title: 'Terms of Sale — Decision Twin',
+  title: 'Terms of Sale',
   description:
-    'Terms of Sale for a paid reservation of a 90-day AbrahamMoses Decision Twin pilot, sold by Sagolik, Halmstad, Sweden, to businesses and organisations. The pilot starts on a date agreed in writing.',
+    'Terms of Sale for a paid reservation of a 90-day Decision Twin pilot, sold by Sagolik, Halmstad, Sweden, to businesses and organisations. The pilot starts on a date agreed in writing.',
   alternates: { canonical: '/institutional/decision-twin/terms' },
 };
 
-const TERMS_OF_SALE_VERSION = 'Version 1.1 · 21 October 2026';
+const TERMS_OF_SALE_VERSION = 'Version 1.2 · 31 December 2026';
 
 export default function DecisionTwinTermsPage() {
   const contact = sellerContact(legalContact().general);
@@ -31,8 +31,9 @@ export default function DecisionTwinTermsPage() {
           <a className="link" href={`mailto:${contact}`}>
             {contact}
           </a>
-          . The seller is not VAT-registered. The seller’s legal name is shown on the Stripe receipt. “AbrahamMoses”,
-          “Decision Twin” and “Sagolik Institutional” are names of the product.
+          . The seller is not VAT-registered. The seller’s legal name is shown on the Stripe receipt. “Decision Twin”
+          is the name of the product. It was called “AbrahamMoses Decision Twin” until 31 December 2026, and the checkout page
+          and card statement may still show that name.
         </p>
 
         <h2>2. Buyers: businesses and organisations only</h2>
@@ -44,7 +45,7 @@ export default function DecisionTwinTermsPage() {
 
         <h2>3. What you buy</h2>
         <p>
-          A reservation for a 90-day pilot of the AbrahamMoses Decision Twin: one private workspace, for up to 10 users, with
+          A reservation for a 90-day pilot of the Decision Twin: one private workspace, for up to 10 users, with
           onboarding. Private workspaces are available: the evidence workspace, the Decision Room, Deep Analysis and Decision
           Passport issuing are open to the signed-in, named members of a workspace. The 90-day pilot period starts on a start
           date agreed with you in writing. The public{' '}
@@ -109,7 +110,7 @@ export default function DecisionTwinTermsPage() {
           security description and the list of sub-processors are published under{' '}
           <Link className="link" href="/institutional/trust">Trust and security</Link>. The seller processes customer data only on
           your documented instructions and for the purpose of providing the pilot. See also the{' '}
-          <Link className="link" href="/privacy">Privacy Policy</Link>.
+          <Link className="link" href="/institutional/privacy">Privacy Policy</Link>.
         </p>
 
         <h2>11. Governing law</h2>

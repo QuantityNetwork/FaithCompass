@@ -6,7 +6,7 @@ import { CURRENT_POLICY, policyDigest } from '@/lib/passport/policy';
 import { Disclaimer, Intro, Section } from './content';
 
 export const metadata: Metadata = {
-  title: 'Decision Passport · Institutional',
+  title: 'Decision Passport',
   description: 'Signed, offline-verifiable records of how a decision or analysis was produced and reviewed: what a passport attests, its lifecycle, verification, keys, revocations and policy.',
   alternates: { canonical: '/institutional/decision-passport' },
 };
@@ -29,7 +29,7 @@ const ROLES: [string, string, string][] = [
 export default function DecisionPassportHub() {
   return (
     <>
-      <Intro kicker="Institutional · Decision Passport" title="Decision Passport">
+      <Intro kicker="Overview" title="Decision Passport">
         <p>
           A Decision Passport is a signed, self-contained record of how a decision or an analysis was produced: what evidence it rests on, which frozen engine produced it, who proposed and who reviewed
           it, and when. Anyone can check it offline, with no account and no trust in this website, by recomputing every hash and verifying the signature against a pinned public key.

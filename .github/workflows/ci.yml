@@ -112,6 +112,8 @@ jobs:
           PORT=3311 ABRAHAMMOSES_PUBLIC_ORIGIN=http://localhost:3311 npx next start -p 3311 &
           for i in $(seq 1 60); do curl -sf http://localhost:3311/api/v1 >/dev/null && break; sleep 1; done
           node scripts/security-smoke.mjs http://localhost:3311
+      - name: Two addresses, as in production (its own build)
+        run: npm run test:e2e:split
 
   verifier:
     name: Independent passport verifier (Go, offline conformance)

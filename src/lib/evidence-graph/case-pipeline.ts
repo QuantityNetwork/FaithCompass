@@ -132,6 +132,7 @@ export async function runCasePipeline(c: CaseInput, opts: { reader?: ReturnType<
     id: `sdep:${safe(c.id)}`,
     question: c.question,
     createdAt: opts.createdAt ?? '2026-10-21T00:00:00.000Z',
+    // The product's earlier name: part of the sealed benchmark v2 results (tests/benchmark-v2.test.ts).
     software: { producer: `AbrahamMoses Decision Twin ${PIPELINE_VERSION}`, engine: null, ruleset: 'contradiction layers 2026-10-21', model: reading ? (opts.model ?? null) : null },
     nodes,
     edges,

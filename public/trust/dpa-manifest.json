@@ -1,14 +1,14 @@
 {
-  "version": "1.0",
-  "contentSha256": "63eb7b80c5b45ea6789a8f323abb20c47496d0a7b5dff42ed2d9387ffac062eb",
+  "version": "1.1",
+  "contentSha256": "a756580a542c86280916e0bd9a246b5281618044342ac4ef9af0b7ec68792b78",
   "files": {
     "docx": {
-      "path": "/trust/abrahammoses-dpa-template-v1.0.docx",
-      "sha256": "935ef39fa113a2be8ed2f421a16d8750386af75ea29e0c201e41266c9ecb1c76"
+      "path": "/trust/decision-twin-dpa-template-v1.1.docx",
+      "sha256": "289a08d05bf6ce854a37d372261daac55138be87a006b09249c4f10a3a92e185"
     },
     "pdf": {
-      "path": "/trust/abrahammoses-dpa-template-v1.0.pdf",
-      "sha256": "e87f4f1f465a29db1478a50306421497d35d8a33416ed297dd555c7b3aa0893b"
+      "path": "/trust/decision-twin-dpa-template-v1.1.pdf",
+      "sha256": "9f71c6024e2c54545cf17c7c58911e1cfc6386a75595a08ce65824df1de2eec8"
     }
   }
 }

@@ -99,8 +99,9 @@ const PAGES = [
   '/methodology',
   '/system',
   '/about',
+  '/libraries',
   '/institutional',
-  '/decision-twin',
+  '/institutional/privacy',
   '/changelog',
   '/developers',
   '/status',
@@ -247,7 +248,7 @@ describe('brand and shell', () => {
     const nav = p.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('link').allTextContents()).resolves.toEqual(['Research', 'Evidence', 'Compare', 'Methodology', 'Developers', 'About']);
     await expect(nav.getByRole('link', { name: 'Evidence' }).getAttribute('aria-current')).resolves.toBe('true');
-    await p.goto(`${base}/institutional`);
+    await p.goto(`${base}/libraries`);
     await expect(nav.getByRole('link', { name: 'About' }).getAttribute('aria-current')).resolves.toBe('true');
     await context.close();
   });
@@ -258,9 +259,11 @@ describe('brand and shell', () => {
     await p.keyboard.press('Tab');
     await expect(p.evaluate(() => document.activeElement?.textContent)).resolves.toBe('Skip to content');
     await p.keyboard.press('Enter');
-    // Fragment navigation runs as a separate browser task after the key event: wait for it instead of sampling once
-    await p.waitForFunction(() => location.hash === '#main', undefined, { timeout: 5000 });
-    await expect(p.evaluate(() => location.hash)).resolves.toBe('#main');
+    // What the link is for: the next Tab starts inside the main content. Not location.hash, which Next's router can
+    // overwrite if the key is pressed while the page is still hydrating (the skip itself still happens).
+    await p.waitForFunction(() => document.activeElement === document.body, undefined, { timeout: 5000 });
+    await p.keyboard.press('Tab');
+    await expect(p.evaluate(() => Boolean(document.activeElement?.closest('#main')))).resolves.toBe(true);
     await context.close();
   });
 
@@ -555,7 +558,11 @@ describe('site review, December 2026', () => {
   it('lists only pages in the sitemap that name themselves as canonical', async () => {
     const xml = await (await fetch(`${base}/sitemap.xml`)).text();
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => !u.includes('/claims/AM-'));
-    expect(urls).toContain(`${base}/institutional/trust`);
+    expect(urls).toContain(`${base}/libraries`);
+    expect(urls.filter((u) => u.includes('/institutional'))).toEqual([]);
+    const twin = [...(await (await fetch(`${base}/institutional/sitemap.xml`)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(twin).toContain(`${base}/institutional/trust`);
+    urls.push(...twin);
     expect(urls).toContain(`${base}/evidence/daniel/12/1`);
     await Promise.all(
       urls.map(async (u) => {
@@ -583,7 +590,7 @@ describe('site review, December 2026', () => {
     expect(html).not.toContain('Nothing in the record.');
   });
 
-  it('fits a phone: menu text clear of the edge, badge on one line, current section link in view, long tables folded', async () => {
+  it('fits a phone: menu text clear of the edge, current section link in view, long tables folded', async () => {
     const { context, page: p } = await page({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
     await p.goto(`${base}/`);
     await p.getByRole('button', { name: 'Menu' }).click();
@@ -594,9 +601,6 @@ describe('site review, December 2026', () => {
       return range.getBoundingClientRect().left - nav.left;
     });
     expect(inset).toBeGreaterThanOrEqual(16);
-
-    await p.goto(`${base}/institutional/workspace/deep-analysis`);
-    expect((await p.locator('.da-masthead__status').boundingBox())!.height).toBeLessThan(32);
 
     await p.goto(`${base}/changelog`);
     const link = p.locator('.am-subnav a[aria-current="page"]');
@@ -636,7 +640,7 @@ describe('site review, December 2026', () => {
 describe('decision room', () => {
   it('is a space for workspace decisions, with the synthetic case as a sample room; old scenario links still land on it', async () => {
     const html = await (await fetch(`${base}/institutional/decision-room`)).text();
-    expect(html).toContain('/brand/decision-room/logo-decision-room.png');
+    expect(html).toContain('<title>Decision Room · Decision Twin</title>');
     expect(html).toContain('href="/institutional/decision-room/sample"');
     expect(html).not.toMatch(/\((proposed|demo)\)/);
     const old = await fetch(`${base}/institutional/decision-room?r=P3`, { redirect: 'manual' });
@@ -688,7 +692,7 @@ describe('decision room', () => {
   it('presents the Decision Twin with honest status, the pilot reservation checkout and the seller as Sagolik only', async () => {
     const { context, page: p, errors } = await page();
     await p.goto(`${base}/institutional/decision-twin`);
-    await expect(p.getByRole('img', { name: /AbrahamMoses Decision Twin/ }).first().isVisible()).resolves.toBe(true);
+    await expect(p.getByRole('heading', { level: 1 }).textContent()).resolves.toBe('Decision Twin');
     const text = (await p.locator('main').textContent())!;
     expect(text).toContain('Private workspaces available to named members — no customers yet, and client data only under a written agreement');
     expect(text).toContain('Evidence informs. Humans decide. The system preserves the reasoning.');
@@ -708,7 +712,7 @@ describe('decision room', () => {
   });
 
   it('never shows the owner\u2019s personal name or describes Sagolik as a company', async () => {
-    for (const path of ['/', '/about', '/institutional', '/institutional/decision-twin', '/institutional/decision-twin/terms', '/privacy', '/terms', '/claims', '/status', '/api/v1/status', '/institutional/trust', '/institutional/trust/subprocessors', '/institutional/trust/dpa', '/institutional/trust/questionnaire']) {
+    for (const path of ['/', '/about', '/libraries', '/institutional', '/institutional/privacy', '/institutional/decision-twin', '/institutional/decision-twin/terms', '/privacy', '/terms', '/claims', '/status', '/api/v1/status', '/institutional/trust', '/institutional/trust/subprocessors', '/institutional/trust/dpa', '/institutional/trust/questionnaire']) {
       const body = await (await fetch(`${base}${path}`)).text();
       expect(body, path).not.toMatch(/Mikael|Andersson|private individual/);
       expect(body, path).not.toMatch(/Sagolik (AB|Ltd|company|Inc)|registered company|VAT number: SE/);
@@ -721,7 +725,7 @@ describe('decision room', () => {
     await p.locator('#pricing').getByRole('link', { name: 'Terms of Sale' }).first().click();
     await p.waitForURL(/\/institutional\/decision-twin\/terms$/);
     const text = (await p.locator('main').textContent())!;
-    expect(text).toContain('Version 1.1 · 21 October 2026 · In force');
+    expect(text).toContain('Version 1.2 · 31 December 2026 · In force');
     expect(text).toContain('is processed only after you and the seller have signed a data processing agreement under Article 28 GDPR');
     expect(text).not.toContain('No customer data is accepted until');
     expect(text).toContain('In force for pilot reservations.');
@@ -738,7 +742,7 @@ describe('decision room', () => {
     expect(await p.locator('main a[href="https://buy.stripe.com/14AeVdabp5FnfMn8NMeEo0d"]').count()).toBe(1);
     expect(await p.locator('main a[href*="stripe.com"]').count()).toBe(1);
     expect(await p.locator('footer a[href="/institutional/decision-twin/terms"]').count()).toBe(1);
-    const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+    const sitemap = await (await fetch(`${base}/institutional/sitemap.xml`)).text();
     expect(sitemap).toContain(`${base}/institutional/decision-twin/terms`);
     expect(errors).toEqual([]);
     await context.close();
@@ -867,10 +871,10 @@ describe('Trust and security pack', () => {
   });
 });
 
-describe('two front doors', () => {
+describe('two sites on one host', () => {
   it('gives the Decision Twin its own masthead, menu and footer, on its inner pages too', async () => {
     const { context, page: p, errors } = await page();
-    for (const path of ['/decision-twin', '/institutional/decision-room/sample', '/institutional/trust']) {
+    for (const path of ['/institutional', '/institutional/decision-room/sample', '/institutional/trust']) {
       await p.goto(`${base}${path}`);
       const nav = p.getByRole('navigation', { name: 'Primary' });
       await expect(nav.getByRole('link').allTextContents(), path).resolves.toEqual(['Decision Room', 'Deep Analysis', 'Decision Passport', 'Trust', 'Pilot']);
@@ -887,7 +891,7 @@ describe('two front doors', () => {
 
   it('recomputes the sample case when an assumption is unticked', async () => {
     const { context, page: p } = await page();
-    await p.goto(`${base}/decision-twin`, { waitUntil: 'networkidle' });
+    await p.goto(`${base}/institutional`, { waitUntil: 'networkidle' });
     const say = p.locator('.dtw-meter__say');
     await p.getByLabel('Revenue grows 12%').uncheck();
     await expect(say.innerText()).resolves.toBe('One assumption is wrong. Debt stays within the limit, even in the stress case.');

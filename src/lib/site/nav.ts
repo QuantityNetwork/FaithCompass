@@ -1,9 +1,9 @@
 /**
  * Every navigation link on the site, in one place.
  *
- * DRAFT (two front doors): the scholarly record and the Decision Twin each have their own menu, masthead and
- * footer. `frontFor` says which one a page belongs to. Every page belongs to exactly one front, and to at most one
- * section of that front's menu; the section bar under the header lists a section's pages.
+ * Two sites share this app (src/lib/site/fronts.mjs): the scholarly record and the Decision Twin, each with its own
+ * address, menu, masthead and footer. `frontFor` says which one a page belongs to. Every page belongs to exactly one
+ * front, and to at most one section of that front's menu; the section bar under the header lists a section's pages.
  *
  * tests/site-links.test.ts resolves each internal href against the app's
  * routes, so a link to a page that does not exist fails the build.
@@ -87,18 +87,18 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     href: '/about',
     label: 'About',
-    match: ['/about', '/institutional', '/privacy', '/terms'],
+    match: ['/about', '/libraries', '/privacy', '/terms'],
     pages: [
       { href: '/about', label: 'About and governance' },
-      { href: '/institutional', label: 'For libraries and faculties' },
+      { href: '/libraries', label: 'For libraries and faculties' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
     ],
   },
 ];
 
-/** The Decision Twin's own menu. */
-export const DECISION_TWIN_HOME = '/decision-twin';
+/** The Decision Twin's homepage in the app, and its own menu. On its own address the homepage is `/`. */
+export const DECISION_TWIN_HOME = '/institutional';
 export const DECISION_TWIN_SECTIONS: NavSection[] = [
   {
     href: '/institutional/decision-room',
@@ -145,19 +145,28 @@ export const DECISION_TWIN_SECTIONS: NavSection[] = [
   {
     href: '/institutional/decision-twin',
     label: 'Pilot',
-    match: ['/institutional/decision-twin'],
+    match: ['/institutional/decision-twin', '/institutional/privacy'],
     pages: [
       { href: '/institutional/decision-twin', label: 'Status, plans and pricing' },
       { href: '/institutional/decision-twin/terms', label: 'Terms of Sale' },
+      { href: '/institutional/privacy', label: 'Privacy' },
     ],
   },
 ];
 
+/**
+ * A Decision Twin menu link. `origin` is the Decision Twin's own address ('' where one host serves both sides), so the
+ * menu leads there from any host. Pages that need a signed-in member stay on the host the member signed in at.
+ */
+export function twinHref(origin: string, href: string): string {
+  return /^\/institutional\/(workspace(\/|$)|decision-room$)/.test(href) ? href : `${origin}${href}`;
+}
+
 export type Front = 'abrahammoses' | 'decision-twin';
 
-/** Which front door a page stands behind. `/institutional` itself is the record's own governance page. */
-export function frontFor(pathname: string): Front {
-  return pathname === DECISION_TWIN_HOME || pathname.startsWith('/institutional/') ? 'decision-twin' : 'abrahammoses';
+/** Which side a page belongs to, from its place in the app (not the address in the browser: see useAppPath). */
+export function frontFor(appPath: string): Front {
+  return appPath === DECISION_TWIN_HOME || appPath.startsWith(`${DECISION_TWIN_HOME}/`) ? 'decision-twin' : 'abrahammoses';
 }
 
 export const PRIMARY_NAV: NavLink[] = NAV_SECTIONS.map(({ href, label }) => ({ href, label }));

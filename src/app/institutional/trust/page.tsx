@@ -6,9 +6,9 @@ import { AI_MAX_INPUT_CHARS } from '@/lib/deep-analysis/ai';
 import { TrustFooter } from './content';
 
 export const metadata: Metadata = {
-  title: 'Trust and security · Institutional',
+  title: 'Trust and security',
   description:
-    'How AbrahamMoses is hosted and secured, where data is stored, who can access it, and what is not in place yet: a factual description for vendor review, not a certification.',
+    'How the Decision Twin is hosted and secured, where data is stored, who can access it, and what is not in place yet: a factual description for vendor review, not a certification.',
   alternates: { canonical: '/institutional/trust' },
 };
 
@@ -17,8 +17,8 @@ const AT_A_GLANCE: [string, string][] = [
   ['Hosting', `${HOSTING.provider}; server functions in ${HOSTING.functionsRegionName}, Vercel region ${HOSTING.functionsRegion}; static pages from ${HOSTING.staticDelivery}.`],
   ['Database', `Google Cloud Firestore, project ${FIRESTORE.project}, location ${FIRESTORE.location} (${FIRESTORE.locationName}).`],
   ['Sign-in', `Firebase Authentication (Google), with Google accounts or verified email addresses. ${FIREBASE_AUTH.note}`],
-  ['AI layer', 'Optional, per Deep Analysis run: the document text is sent to OpenAI with storage turned off, and nothing is stored by AbrahamMoses.'],
-  ['Payments', 'Stripe’s own checkout page; card details never reach AbrahamMoses.'],
+  ['AI layer', 'Optional, per Deep Analysis run: the document text is sent to OpenAI with storage turned off, and nothing is stored by the Decision Twin.'],
+  ['Payments', 'Stripe’s own checkout page; card details never reach the Decision Twin.'],
   ['Certification', 'None. No ISO/IEC 27001 certificate, no SOC 2 report, no external penetration test.'],
 ];
 
@@ -35,9 +35,9 @@ const DATA: [string, string, string, string][] = [
 export default function TrustOverview() {
   return (
     <>
-      <Intro kicker="Institutional · Trust and security" title="Security overview">
+      <Intro kicker="Overview" title="Security overview">
         <p>
-          A factual account of how AbrahamMoses is built and run, for the information-security, outsourcing and data-protection review of a bank, insurer or law firm. Each statement was checked against
+          A factual account of how the Decision Twin is built and run, for the information-security, outsourcing and data-protection review of a bank, insurer or law firm. Each statement was checked against
           the code and the production configuration. Where a control is not in place, this page says so.
         </p>
         <p>
@@ -52,7 +52,7 @@ export default function TrustOverview() {
         </table>
       </Section>
 
-      <Section n={2} id="data" title="Where data is held" lede="Everything AbrahamMoses keeps, where, and for how long.">
+      <Section n={2} id="data" title="Where data is held" lede="Everything the Decision Twin keeps, where, and for how long.">
         <div className="dp-scroll">
           <table className="dp-table tr-stack">
             <thead><tr><th scope="col">Data</th><th scope="col">Held by</th><th scope="col">Location</th><th scope="col">Retention</th></tr></thead>
@@ -79,7 +79,7 @@ export default function TrustOverview() {
           <li><strong>Deny by default.</strong> The Firestore security rules allow only the reads and writes they name. Anonymous visitors and anonymous sign-ins never write.</li>
           <li><strong>Tenant isolation.</strong> Each workspace is a separate tenant. Its documents, decisions, drafts and audit events can be read and written only by its members.</li>
           <li><strong>Roles set by the operator only.</strong> Workspace membership and the editor role come from a signed custom claim or a membership record that only the operator can set. No user and no server route can grant them.</li>
-          <li><strong>Sign-in.</strong> Google accounts or email addresses with a verified address. Passwords are held by Firebase in hashed form and never reach AbrahamMoses. Multi-factor sign-in is not offered yet.</li>
+          <li><strong>Sign-in.</strong> Google accounts or email addresses with a verified address. Passwords are held by Firebase in hashed form and never reach the Decision Twin. Multi-factor sign-in is not offered yet.</li>
         </ul>
       </Section>
 
@@ -93,9 +93,9 @@ export default function TrustOverview() {
 
       <Section n={6} id="deep-analysis" title="Deep Analysis and the AI layer">
         <ul>
-          <li>A document submitted to Deep Analysis is analysed in the server’s memory for that request and discarded. AbrahamMoses does not store the document, its text or the report.</li>
+          <li>A document submitted to Deep Analysis is analysed in the server’s memory for that request and discarded. The Decision Twin does not store the document, its text or the report.</li>
           <li>With the AI layer switched on (signed-in users only), the text, up to about {AI_MAX_INPUT_CHARS.toLocaleString('en')} characters, is sent to OpenAI’s API with storage turned off (<code>store: false</code>). Under OpenAI’s API terms it is not used for training and may stay in abuse-monitoring logs for up to 30 days.</li>
-          <li>Without the AI layer, the text does not leave AbrahamMoses.</li>
+          <li>Without the AI layer, the text does not leave the Decision Twin.</li>
           <li>Every AI finding must quote the document verbatim, or it is discarded.</li>
         </ul>
       </Section>

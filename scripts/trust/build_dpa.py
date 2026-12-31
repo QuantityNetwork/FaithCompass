@@ -124,7 +124,7 @@ table([[s, ''] for s in d['signatures']], widths=[7.5, 8.7])
 para('This template has not been reviewed by a lawyer. It binds neither party until signed.', size=8.5, color=GREY, italic=True)
 
 footer = sec.footer.paragraphs[0]
-footer.text = f"AbrahamMoses · {d['title']} · {d['status']} · v{d['version']}"
+footer.text = f"Decision Twin by Sagolik · {d['title']} · {d['status']} · v{d['version']}"
 footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
 for r in footer.runs:
     r.font.size, r.font.color.rgb = Pt(8), GREY

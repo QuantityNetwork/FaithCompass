@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SELLER_LINE, VAT_NOTE, sellerContact, contactHref } from '@/lib/decision/product';
-import { DECISION_TWIN_FOOTER_NAV, DECISION_TWIN_HOME, FOOTER_NAV } from '@/lib/site/nav';
-import { OPERATOR, SITE_NAME, SITE_TAGLINE, legalContact } from '@/lib/site/config';
+import { DECISION_TWIN_FOOTER_NAV, FOOTER_NAV, twinHref } from '@/lib/site/nav';
+import { OPERATOR, SITE_NAME, SITE_TAGLINE, legalContact, twinHome, twinLinkOrigin } from '@/lib/site/config';
 
 /** The production colophon, unchanged in look: logo and gold tagline, gold column heads, legal note. */
 export function SiteFooter() {
@@ -52,11 +52,12 @@ export function SiteFooter() {
 export function DecisionTwinFooter() {
   const contact = sellerContact(legalContact().general);
   const href = contactHref(contact);
+  const origin = twinLinkOrigin();
   return (
     <footer className="site-footer">
       <div className="am-wrap">
         <div className="site-footer__brand">
-          <Link href={DECISION_TWIN_HOME} className="dtw-brand" aria-label="Decision Twin home">
+          <Link href={twinHome()} className="dtw-brand" aria-label="Decision Twin home">
             <span className="dtw-brand__n">Decision Twin</span>
             <span className="dtw-brand__by">by Sagolik</span>
           </Link>
@@ -68,7 +69,7 @@ export function DecisionTwinFooter() {
               <ul>
                 {group.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} prefetch={false}>
+                    <Link href={twinHref(origin, l.href)} prefetch={false}>
                       {l.label}
                     </Link>
                   </li>

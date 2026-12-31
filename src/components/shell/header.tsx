@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { DECISION_TWIN_HOME, DECISION_TWIN_SECTIONS, NAV_SECTIONS, frontFor, sectionFor } from '@/lib/site/nav';
+import { DECISION_TWIN_SECTIONS, NAV_SECTIONS, frontFor, sectionFor, twinHref } from '@/lib/site/nav';
+import { useAppPath } from './app-path';
 import { SearchIcon } from './icons';
 import { openPalette } from './theme';
 import { ThemeToggle } from './theme-toggle';
@@ -12,11 +13,13 @@ import { ThemeToggle } from './theme-toggle';
 const LOGO_W = 215;
 const LOGO_H = 28;
 
-export function SiteHeader() {
+export function SiteHeader({ twinHome, twinOrigin }: { twinHome: string; twinOrigin: string }) {
   const pathname = usePathname() ?? '/';
-  const twin = frontFor(pathname) === 'decision-twin';
+  const appPath = useAppPath();
+  const twin = frontFor(appPath) === 'decision-twin';
   const sections = twin ? DECISION_TWIN_SECTIONS : NAV_SECTIONS;
-  const section = sectionFor(pathname);
+  const section = sectionFor(appPath);
+  const to = (href: string) => (twin ? twinHref(twinOrigin, href) : href);
   const [open, setOpen] = useState(false);
   const [mod, setMod] = useState('Ctrl');
   const subnav = useRef<HTMLDivElement>(null);
@@ -39,7 +42,7 @@ export function SiteHeader() {
     <header className="am-hdr" data-front={twin ? 'decision-twin' : 'abrahammoses'}>
       <div className="am-wrap am-hdr__in">
         {twin ? (
-          <Link href={DECISION_TWIN_HOME} className="dtw-brand" aria-label="Decision Twin home">
+          <Link href={twinHome} className="dtw-brand" aria-label="Decision Twin home">
             <span className="dtw-brand__n">Decision Twin</span>
             <span className="dtw-brand__by">by Sagolik</span>
           </Link>
@@ -56,7 +59,7 @@ export function SiteHeader() {
             const exact = pathname === s.href;
             const inSection = section?.href === s.href;
             return (
-              <Link key={s.href} href={s.href} aria-current={exact ? 'page' : inSection ? 'true' : undefined}>
+              <Link key={s.href} href={to(s.href)} aria-current={exact ? 'page' : inSection ? 'true' : undefined}>
                 {s.label}
               </Link>
             );
@@ -94,7 +97,7 @@ export function SiteHeader() {
               {section!.label}
             </span>
             {subpages.map((p) => (
-              <Link key={p.href} href={p.href} aria-current={pathname === p.href ? 'page' : undefined}>
+              <Link key={p.href} href={to(p.href)} aria-current={pathname === p.href ? 'page' : undefined}>
                 {p.label}
               </Link>
             ))}

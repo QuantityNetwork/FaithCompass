@@ -4,6 +4,7 @@ import {
   completeEmailLink,
   completeGoogleRedirect,
   firebaseClientAvailable,
+  googleAcceptsThisAddress,
   refreshVerification,
   registerWithEmail,
   resendVerification,
@@ -78,7 +79,8 @@ function GoogleMark() {
   );
 }
 
-function GoogleSignIn() {
+/** `elsewhere`: an address where Google sign-in still works, for as long as it does not accept this one. */
+function GoogleSignIn({ elsewhere }: { elsewhere: string | null }) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<GoogleFailure | null>(null);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -86,6 +88,10 @@ function GoogleSignIn() {
   useEffect(() => {
     if (failure && !failure.quiet) alertRef.current?.focus();
   }, [failure]);
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (elsewhere) googleAcceptsThisAddress().then(setAccepted, () => setAccepted(null));
+  }, [elsewhere]);
 
   const start = async (mode: 'popup' | 'redirect') => {
     setBusy(true);
@@ -99,6 +105,21 @@ function GoogleSignIn() {
       setBusy(false);
     }
   };
+
+  if (elsewhere && accepted === false && window.location.origin !== elsewhere) {
+    return (
+      <div className="ws-google">
+        <a className="ws-google__button" href={`${elsewhere}${SIGN_IN}${window.location.search}`} aria-describedby="ws-google-hint">
+          <GoogleMark />
+          <span>Sign in with Google</span>
+        </a>
+        <p className="ws-hint" id="ws-google-hint">
+          Google sign-in has not moved to this address yet, so this opens {new URL(elsewhere).host}, the service’s earlier address. Your
+          account and workspaces are the same. Email sign-in works here.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="ws-google">
@@ -268,7 +289,7 @@ function EmailPassword() {
   );
 }
 
-export function SignIn() {
+export function SignIn({ googleElsewhere = null }: { googleElsewhere?: string | null }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const available = firebaseClientAvailable();
@@ -306,7 +327,7 @@ export function SignIn() {
   return (
     <div className="ws-panel ws-signin ws-signin--formal">
       {error ? <p className="ws-msg ws-msg--error" role="alert">{error}</p> : null}
-      <GoogleSignIn />
+      <GoogleSignIn elsewhere={googleElsewhere} />
       <p className="ws-or"><span>or</span></p>
       <EmailPassword />
     </div>

@@ -131,7 +131,7 @@ export function decisionTwinSdep(assumptions: Assumptions = DEFAULT_ASSUMPTIONS,
     id: `sdep:${CASE_ID}@${CASE_VERSION}`,
     question: CASE.question,
     createdAt,
-    software: { producer: 'AbrahamMoses Decision Twin', engine: { version: engine.version, sha256: engine.sha256 }, ruleset: RULESET_VERSION, model: null },
+    software: { producer: 'Decision Twin by Sagolik', engine: { version: engine.version, sha256: engine.sha256 }, ruleset: RULESET_VERSION, model: null },
     nodes,
     edges,
   };

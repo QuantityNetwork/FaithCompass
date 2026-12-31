@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DecisionTwinLogo } from '@/components/decision/brand';
 import { PrintButton } from '@/components/decision/print-button';
 import { ClassChip, ConditionChip, SyntheticNotice } from '@/components/decision/ui';
 import type { ConditionStatus } from '@/lib/decision/engine';
@@ -53,10 +52,7 @@ export default async function PassportPage({ params }: { params: Promise<{ id: s
     <main id="main" className="am-page dr dr-passport">
       <div className="am-wrap">
         <header className="am-page__head">
-          <div className="dt-brand">
-            <DecisionTwinLogo height={96} />
-          </div>
-          <p className="am-eyebrow">AbrahamMoses Decision Twin · Decision Passport · Simulated</p>
+          <p className="am-eyebrow">Decision Twin by Sagolik · Decision Passport · Simulated</p>
           <h1 className="am-h1">{p.title}</h1>
           <SyntheticNotice />
         </header>
